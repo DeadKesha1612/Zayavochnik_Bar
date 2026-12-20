@@ -32,6 +32,7 @@
             --text-muted: #94a3b8;
             --text-dim: #64748b;
             --accent: #10b981;
+            --accent-blue: #0284c7;
             --accent-amber: #f59e0b;
             --danger: #e11d48;
             --danger-hover: #be123c;
@@ -108,19 +109,43 @@
             margin-top: 2px;
         }
 
-        .btn-reset {
-            background-color: var(--danger);
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-send {
+            background-color: var(--accent-blue);
             color: #ffffff;
             border: none;
             border-radius: 10px;
-            padding: 9px 12px;
+            padding: 9px 11px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
+            gap: 5px;
+        }
+
+        .btn-send:active {
+            filter: brightness(0.9);
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background-color: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .btn-reset:active {
@@ -369,21 +394,10 @@
             color: var(--accent-amber);
         }
 
-        .spark-label.still {
-            color: var(--unit-text);
-        }
-
-        .spark-label.cherry {
-            color: var(--flavor-cherry);
-        }
-
-        .spark-label.orange {
-            color: var(--flavor-orange);
-        }
-
-        .spark-label.apple {
-            color: var(--flavor-apple);
-        }
+        .spark-label.still { color: var(--unit-text); }
+        .spark-label.cherry { color: var(--flavor-cherry); }
+        .spark-label.orange { color: var(--flavor-orange); }
+        .spark-label.apple { color: var(--flavor-apple); }
 
         .input-group label {
             display: block;
@@ -435,7 +449,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
         }
 
         .modal-card {
@@ -448,6 +462,13 @@
             box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
         }
 
+        .modal-card.wide {
+            max-width: 680px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+        }
+
         .modal-title {
             font-size: 16px;
             font-weight: 700;
@@ -458,7 +479,57 @@
         .modal-desc {
             font-size: 13px;
             color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .report-scroll {
+            overflow: auto;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            background: #030712;
+            padding: 10px;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .report-section {
             margin-bottom: 14px;
+        }
+
+        .report-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .report-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-amber);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .report-table th,
+        .report-table td {
+            border: 1px solid #1e293b;
+            padding: 6px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .report-table th {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .report-table td {
+            color: #cbd5e1;
         }
 
         .unit-grid {
@@ -500,32 +571,39 @@
 
         .modal-actions {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
         .btn-modal {
-            flex: 1;
+            flex: 1 1 120px;
             border: none;
             border-radius: 10px;
-            padding: 11px 12px;
-            font-size: 14px;
+            padding: 10px 12px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
         }
 
-        .btn-cancel {
-            background-color: #1e293b;
-            color: #e2e8f0;
-        }
+        .btn-cancel { background-color: #1e293b; color: #e2e8f0; }
+        .btn-save { background-color: var(--accent); color: #022c22; }
+        .btn-share { background-color: var(--accent-blue); color: #ffffff; }
+        .btn-danger-confirm { background-color: var(--danger); color: #ffffff; }
 
-        .btn-save {
-            background-color: var(--accent);
-            color: #022c22;
-        }
-
-        .btn-danger-confirm {
-            background-color: var(--danger);
-            color: #ffffff;
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            background: #0f172a;
+            border: 1px solid var(--accent);
+            color: #6ee7b7;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
         }
     </style>
 </head>
@@ -541,10 +619,16 @@
                     </div>
                     <div id="counterText" class="counter-text">Посчитано: 0 из 0</div>
                 </div>
-                <button id="openResetBtn" type="button" class="btn-reset">
-                    <span>↻</span>
-                    <span>Обнулить</span>
-                </button>
+                <div class="header-actions">
+                    <button id="openSendBtn" type="button" class="btn-send">
+                        <span>↑</span>
+                        <span>Отправить</span>
+                    </button>
+                    <button id="openResetBtn" type="button" class="btn-reset">
+                        <span>↻</span>
+                        <span>Обнулить</span>
+                    </button>
+                </div>
             </div>
             <div class="controls-row">
                 <div class="search-wrap">
@@ -566,9 +650,20 @@
     </div>
 
     <main id="inventoryContainer" class="main-container"></main>
+    <div id="emptyState" class="empty-state">По вашему запросу позиций не найдено.</div>
 
-    <div id="emptyState" class="empty-state">
-        По вашему запросу позиций не найдено.
+    <div id="sendModal" class="modal-overlay hidden">
+        <div class="modal-card wide">
+            <div class="modal-title">Таблица заявки</div>
+            <div id="sendModalMeta" class="modal-desc"></div>
+            <div id="reportScroll" class="report-scroll"></div>
+            <div class="modal-actions">
+                <button id="shareReportBtn" type="button" class="btn-modal btn-share">Поделиться</button>
+                <button id="copyReportBtn" type="button" class="btn-modal btn-save">Копировать текст</button>
+                <button id="downloadCsvBtn" type="button" class="btn-modal btn-cancel">Скачать CSV</button>
+                <button id="closeSendBtn" type="button" class="btn-modal btn-cancel">Закрыть</button>
+            </div>
+        </div>
     </div>
 
     <div id="resetModal" class="modal-overlay hidden">
@@ -599,6 +694,8 @@
             </div>
         </div>
     </div>
+
+    <div id="toast" class="toast hidden"></div>
 
     <script>
         (function () {
@@ -898,76 +995,54 @@
             ];
 
             var TOTAL_ITEMS = 0;
-            for (var s = 0; s < INVENTORY_DATA.length; s++) {
-                TOTAL_ITEMS += INVENTORY_DATA[s].items.length;
-            }
+            for (var s = 0; s < INVENTORY_DATA.length; s++) TOTAL_ITEMS += INVENTORY_DATA[s].items.length;
 
             var qtyState = {};
             var unitState = {};
             var showOnlyFilled = false;
             var editingItemId = null;
             var selectedUnitType = 'but';
+            var toastTimer = null;
 
-            function isBonAqua(name) {
-                return name.toLowerCase().indexOf('бонаква') !== -1;
+            function showToast(msg) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
             }
 
-            function isRichGlassJuice(name) {
-                return name.toLowerCase().indexOf('сок рич стекло') !== -1;
-            }
+            function isBonAqua(name) { return name.toLowerCase().indexOf('бонаква') !== -1; }
+            function isRichGlassJuice(name) { return name.toLowerCase().indexOf('сок рич стекло') !== -1; }
 
             function safeGetItem(key) {
-                try {
-                    return window.localStorage ? window.localStorage.getItem(key) : null;
-                } catch (e) {
-                    return null;
-                }
+                try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
             }
 
             function safeSetItem(key, val) {
-                try {
-                    if (window.localStorage) {
-                        window.localStorage.setItem(key, val);
-                    }
-                } catch (e) {}
+                try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
             }
 
             function normalizeEntry(id, itemName, rawEntry) {
                 var e = rawEntry || {};
                 if (isBonAqua(itemName)) {
-                    return {
-                        gw: e.gw || e.w || '',
-                        gb: e.gb || e.b || '',
-                        sw: e.sw || '',
-                        sb: e.sb || ''
-                    };
+                    return { gw: e.gw || e.w || '', gb: e.gb || e.b || '', sw: e.sw || '', sb: e.sb || '' };
                 }
                 if (isRichGlassJuice(itemName)) {
-                    return {
-                        cw: e.cw || e.w || '',
-                        cb: e.cb || e.b || '',
-                        ow: e.ow || '',
-                        ob: e.ob || '',
-                        aw: e.aw || '',
-                        ab: e.ab || ''
-                    };
+                    return { cw: e.cw || e.w || '', cb: e.cb || e.b || '', ow: e.ow || '', ob: e.ob || '', aw: e.aw || '', ab: e.ab || '' };
                 }
-                return {
-                    w: e.w || '',
-                    b: e.b || ''
-                };
+                return { w: e.w || '', b: e.b || '' };
             }
 
             function isEntryEmpty(id, itemName, entry) {
                 if (!entry) return true;
                 if (isBonAqua(itemName)) {
-                    return !(entry.gw || '').trim() && !(entry.gb || '').trim() &&
-                           !(entry.sw || '').trim() && !(entry.sb || '').trim();
+                    return !(entry.gw || '').trim() && !(entry.gb || '').trim() && !(entry.sw || '').trim() && !(entry.sb || '').trim();
                 }
                 if (isRichGlassJuice(itemName)) {
-                    return !(entry.cw || '').trim() && !(entry.cb || '').trim() &&
-                           !(entry.ow || '').trim() && !(entry.ob || '').trim() &&
-                           !(entry.aw || '').trim() && !(entry.ab || '').trim();
+                    return !(entry.cw || '').trim() && !(entry.cb || '').trim() && !(entry.ow || '').trim() &&
+                           !(entry.ob || '').trim() && !(entry.aw || '').trim() && !(entry.ab || '').trim();
                 }
                 return !(entry.w || '').trim() && !(entry.b || '').trim();
             }
@@ -975,17 +1050,12 @@
             function loadAllState() {
                 var qRaw = safeGetItem(STORAGE_QTY_KEY);
                 var migratedQty = false;
-
                 if (!qRaw) {
                     for (var lq = 0; lq < LEGACY_QTY_KEYS.length; lq++) {
                         qRaw = safeGetItem(LEGACY_QTY_KEYS[lq]);
-                        if (qRaw) {
-                            migratedQty = true;
-                            break;
-                        }
+                        if (qRaw) { migratedQty = true; break; }
                     }
                 }
-
                 try {
                     if (qRaw) {
                         var qParsed = JSON.parse(qRaw);
@@ -997,9 +1067,7 @@
                                     var key = String(idx);
                                     if (qParsed[key]) {
                                         var norm = normalizeEntry(idx, items[i], qParsed[key]);
-                                        if (!isEntryEmpty(idx, items[i], norm)) {
-                                            qtyState[key] = norm;
-                                        }
+                                        if (!isEntryEmpty(idx, items[i], norm)) qtyState[key] = norm;
                                     }
                                     idx++;
                                 }
@@ -1007,42 +1075,27 @@
                         }
                     }
                 } catch (e) { qtyState = {}; }
-
-                if (migratedQty) {
-                    saveQtyState();
-                }
+                if (migratedQty) saveQtyState();
 
                 var uRaw = safeGetItem(STORAGE_UNITS_KEY);
                 var migratedUnits = false;
                 if (!uRaw) {
                     for (var lu = 0; lu < LEGACY_UNITS_KEYS.length; lu++) {
                         uRaw = safeGetItem(LEGACY_UNITS_KEYS[lu]);
-                        if (uRaw) {
-                            migratedUnits = true;
-                            break;
-                        }
+                        if (uRaw) { migratedUnits = true; break; }
                     }
                 }
-
                 try {
                     if (uRaw) {
                         var uParsed = JSON.parse(uRaw);
                         if (uParsed && typeof uParsed === 'object') unitState = uParsed;
                     }
                 } catch (e) { unitState = {}; }
-
-                if (migratedUnits) {
-                    saveUnitState();
-                }
+                if (migratedUnits) saveUnitState();
             }
 
-            function saveQtyState() {
-                safeSetItem(STORAGE_QTY_KEY, JSON.stringify(qtyState));
-            }
-
-            function saveUnitState() {
-                safeSetItem(STORAGE_UNITS_KEY, JSON.stringify(unitState));
-            }
+            function saveQtyState() { safeSetItem(STORAGE_QTY_KEY, JSON.stringify(qtyState)); }
+            function saveUnitState() { safeSetItem(STORAGE_UNITS_KEY, JSON.stringify(unitState)); }
 
             function detectDefaultUnit(name) {
                 var lower = name.toLowerCase();
@@ -1073,88 +1126,50 @@
             }
 
             function parseInput(str) {
-                if (!str || typeof str !== 'string') {
-                    return { value: 0, hasVolume: false, hasWeight: false };
-                }
+                if (!str || typeof str !== 'string') return { value: 0, hasVolume: false, hasWeight: false };
                 var normalized = str.toLowerCase().replace(/,/g, '.').trim();
                 if (!normalized) return { value: 0, hasVolume: false, hasWeight: false };
 
-                var total = 0;
-                var hasVolume = false;
-                var hasWeight = false;
+                var total = 0, hasVolume = false, hasWeight = false;
                 var regex = /(\d+(?:\.\d+)?)\s*(мл|ml|л|l|кг|kg|гр|г|g)?/g;
                 var match;
-
                 while ((match = regex.exec(normalized)) !== null) {
                     var num = parseFloat(match[1]);
                     if (isNaN(num)) continue;
                     var unit = match[2];
-
-                    if (unit === 'мл' || unit === 'ml') {
-                        total += num / 1000;
-                        hasVolume = true;
-                    } else if (unit === 'л' || unit === 'l') {
-                        total += num;
-                        hasVolume = true;
-                    } else if (unit === 'гр' || unit === 'г' || unit === 'g') {
-                        total += num / 1000;
-                        hasWeight = true;
-                    } else if (unit === 'кг' || unit === 'kg') {
-                        total += num;
-                        hasWeight = true;
-                    } else {
-                        total += num;
-                    }
+                    if (unit === 'мл' || unit === 'ml') { total += num / 1000; hasVolume = true; }
+                    else if (unit === 'л' || unit === 'l') { total += num; hasVolume = true; }
+                    else if (unit === 'гр' || unit === 'г' || unit === 'g') { total += num / 1000; hasWeight = true; }
+                    else if (unit === 'кг' || unit === 'kg') { total += num; hasWeight = true; }
+                    else { total += num; }
                 }
-
                 return { value: total, hasVolume: hasVolume, hasWeight: hasWeight };
             }
 
-            function trimNumber(num, digits) {
-                return Number(num.toFixed(digits)).toString();
-            }
+            function trimNumber(num, digits) { return Number(num.toFixed(digits)).toString(); }
 
             function formatSingleTotal(id, itemName, wStr, bStr) {
-                var w = parseInput(wStr);
-                var b = parseInput(bStr);
+                var w = parseInput(wStr), b = parseInput(bStr);
                 var total = w.value + b.value;
                 var hasVolume = w.hasVolume || b.hasVolume;
                 var hasWeight = w.hasWeight || b.hasWeight;
-
                 if (total === 0) return { text: '0', sub: '', isNonZero: false, raw: 0 };
 
-                var cfg = getUnitConfig(id, itemName);
-                var meta = getUnitMeta(cfg.type);
+                var cfg = getUnitConfig(id, itemName), meta = getUnitMeta(cfg.type);
                 var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
                 var hasSize = !isNaN(sizeNum) && sizeNum > 0;
 
                 if (meta.mode === 'volume' || hasVolume) {
-                    var totalMl = Math.round(total * 1000);
-                    var liters = Math.floor(totalMl / 1000);
-                    var ml = totalMl % 1000;
-                    var mainText = '';
-                    if (liters > 0 && ml > 0) mainText = liters + 'л ' + ml + 'мл';
-                    else if (liters > 0) mainText = liters + ' л';
-                    else mainText = ml + ' мл';
-
-                    var subText = '';
-                    if (hasSize && meta.mode !== 'volume') {
-                        subText = '≈ ' + trimNumber(total / sizeNum, 2) + ' ' + meta.short;
-                    }
+                    var totalMl = Math.round(total * 1000), liters = Math.floor(totalMl / 1000), ml = totalMl % 1000;
+                    var mainText = liters > 0 && ml > 0 ? liters + 'л ' + ml + 'мл' : (liters > 0 ? liters + ' л' : ml + ' мл');
+                    var subText = (hasSize && meta.mode !== 'volume') ? '≈ ' + trimNumber(total / sizeNum, 2) + ' ' + meta.short : '';
                     return { text: mainText, sub: subText, isNonZero: true, raw: total };
                 }
-
                 if (meta.mode === 'weight' || hasWeight) {
-                    var totalG = Math.round(total * 1000);
-                    var kg = Math.floor(totalG / 1000);
-                    var g = totalG % 1000;
-                    var weightText = '';
-                    if (kg > 0 && g > 0) weightText = kg + 'кг ' + g + 'г';
-                    else if (kg > 0) weightText = kg + ' кг';
-                    else weightText = g + ' г';
+                    var totalG = Math.round(total * 1000), kg = Math.floor(totalG / 1000), g = totalG % 1000;
+                    var weightText = kg > 0 && g > 0 ? kg + 'кг ' + g + 'г' : (kg > 0 ? kg + ' кг' : g + ' г');
                     return { text: weightText, sub: '', isNonZero: true, raw: total };
                 }
-
                 var countText = trimNumber(total, 3) + ' ' + meta.short;
                 var countSub = hasSize ? trimNumber(total * sizeNum, 2) + ' л' : '';
                 return { text: countText, sub: countSub, isNonZero: true, raw: total };
@@ -1162,54 +1177,138 @@
 
             function formatTotal(id, itemName, entry) {
                 var e = entry || {};
-                var cfg = getUnitConfig(id, itemName);
-                var meta = getUnitMeta(cfg.type);
+                var cfg = getUnitConfig(id, itemName), meta = getUnitMeta(cfg.type);
                 var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
 
                 if (isBonAqua(itemName)) {
                     var gas = formatSingleTotal(id, itemName, e.gw, e.gb);
                     var still = formatSingleTotal(id, itemName, e.sw, e.sb);
-                    var isNonZero = gas.isNonZero || still.isNonZero;
-                    if (!isNonZero) return { text: '0', sub: '', isNonZero: false };
-
+                    if (!gas.isNonZero && !still.isNonZero) return { text: '0', sub: '', isNonZero: false };
                     var parts = [];
                     if (gas.isNonZero) parts.push('газ: ' + gas.text);
                     if (still.isNonZero) parts.push('негаз: ' + still.text);
-
-                    var sub = '';
-                    if (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') {
-                        sub = '∑ ' + trimNumber((gas.raw + still.raw) * sizeNum, 2) + ' л';
-                    }
-
+                    var sub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((gas.raw + still.raw) * sizeNum, 2) + ' л' : '';
                     return { text: parts.join(' / '), sub: sub, isNonZero: true };
                 }
-
                 if (isRichGlassJuice(itemName)) {
                     var cherry = formatSingleTotal(id, itemName, e.cw, e.cb);
                     var orange = formatSingleTotal(id, itemName, e.ow, e.ob);
                     var apple = formatSingleTotal(id, itemName, e.aw, e.ab);
-                    var hasAny = cherry.isNonZero || orange.isNonZero || apple.isNonZero;
-                    if (!hasAny) return { text: '0', sub: '', isNonZero: false };
-
+                    if (!cherry.isNonZero && !orange.isNonZero && !apple.isNonZero) return { text: '0', sub: '', isNonZero: false };
                     var fParts = [];
                     if (cherry.isNonZero) fParts.push('вишня: ' + cherry.text);
                     if (orange.isNonZero) fParts.push('апельсин: ' + orange.text);
                     if (apple.isNonZero) fParts.push('яблоко: ' + apple.text);
-
-                    var fSub = '';
-                    if (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') {
-                        fSub = '∑ ' + trimNumber((cherry.raw + orange.raw + apple.raw) * sizeNum, 2) + ' л';
-                    }
-
+                    var fSub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((cherry.raw + orange.raw + apple.raw) * sizeNum, 2) + ' л' : '';
                     return { text: fParts.join(' / '), sub: fSub, isNonZero: true };
                 }
-
                 return formatSingleTotal(id, itemName, e.w, e.b);
             }
 
+            function collectReportRows() {
+                var sections = [], idx = 1, totalRows = 0;
+                for (var s = 0; s < INVENTORY_DATA.length; s++) {
+                    var group = INVENTORY_DATA[s], rows = [];
+                    for (var i = 0; i < group.items.length; i++) {
+                        var id = idx++, name = group.items[i];
+                        var raw = qtyState[id];
+                        if (!raw) continue;
+                        var entry = normalizeEntry(id, name, raw);
+                        var info = formatTotal(id, name, entry);
+                        if (!info.isNonZero) continue;
+
+                        if (isBonAqua(name)) {
+                            if ((entry.gw || '').trim() || (entry.gb || '').trim()) {
+                                rows.push({ num: id, name: name + ' (Газ)', w: (entry.gw || '—').trim(), b: (entry.gb || '—').trim(), total: formatSingleTotal(id, name, entry.gw, entry.gb).text });
+                            }
+                            if ((entry.sw || '').trim() || (entry.sb || '').trim()) {
+                                rows.push({ num: id, name: name + ' (Негаз)', w: (entry.sw || '—').trim(), b: (entry.sb || '—').trim(), total: formatSingleTotal(id, name, entry.sw, entry.sb).text });
+                            }
+                        } else if (isRichGlassJuice(name)) {
+                            var flavors = [
+                                ['Вишня', entry.cw, entry.cb],
+                                ['Апельсин', entry.ow, entry.ob],
+                                ['Яблоко', entry.aw, entry.ab]
+                            ];
+                            for (var f = 0; f < flavors.length; f++) {
+                                var fl = flavors[f];
+                                if ((fl[1] || '').trim() || (fl[2] || '').trim()) {
+                                    rows.push({ num: id, name: name + ' (' + fl[0] + ')', w: (fl[1] || '—').trim(), b: (fl[2] || '—').trim(), total: formatSingleTotal(id, name, fl[1], fl[2]).text });
+                                }
+                            }
+                        } else {
+                            rows.push({ num: id, name: name, w: (entry.w || '—').trim(), b: (entry.b || '—').trim(), total: info.text });
+                        }
+                    }
+                    if (rows.length) {
+                        sections.push({ section: group.section, rows: rows });
+                        totalRows += rows.length;
+                    }
+                }
+                return { sections: sections, totalRows: totalRows };
+            }
+
+            function buildPlainTextReport(report) {
+                var now = new Date();
+                var stamp = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                var lines = ['ЗАЯВОЧНИК БАРА — ' + stamp, ''];
+                for (var s = 0; s < report.sections.length; s++) {
+                    var sec = report.sections[s];
+                    lines.push('[' + sec.section + ']');
+                    for (var r = 0; r < sec.rows.length; r++) {
+                        var row = sec.rows[r];
+                        lines.push(row.num + '. ' + row.name + ' | Склад: ' + row.w + ' | Бар: ' + row.b + ' | Итого: ' + row.total);
+                    }
+                    lines.push('');
+                }
+                return lines.join('\n').trim();
+            }
+
+            function escapeCsv(val) {
+                var s = String(val == null ? '' : val).replace(/"/g, '""');
+                return '"' + s + '"';
+            }
+
+            function buildCsvReport(report) {
+                var lines = ['\uFEFFРаздел;№;Позиция;Склад;Бар;Итого'];
+                for (var s = 0; s < report.sections.length; s++) {
+                    var sec = report.sections[s];
+                    for (var r = 0; r < sec.rows.length; r++) {
+                        var row = sec.rows[r];
+                        lines.push([escapeCsv(sec.section), row.num, escapeCsv(row.name), escapeCsv(row.w), escapeCsv(row.b), escapeCsv(row.total)].join(';'));
+                    }
+                }
+                return lines.join('\r\n');
+            }
+
+            function openSendModal() {
+                var report = collectReportRows();
+                var metaEl = document.getElementById('sendModalMeta');
+                var scrollEl = document.getElementById('reportScroll');
+                if (!report.totalRows) {
+                    metaEl.textContent = 'Нет заполненных позиций для отправки.';
+                    scrollEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:13px;">Заполните хотя бы одно поле «Склад» или «Бар».</div>';
+                    document.getElementById('sendModal').classList.remove('hidden');
+                    return;
+                }
+                metaEl.textContent = 'Поставщиков: ' + report.sections.length + ' · Строк в таблице: ' + report.totalRows;
+                var html = '';
+                for (var s = 0; s < report.sections.length; s++) {
+                    var sec = report.sections[s];
+                    html += '<div class="report-section"><div class="report-section-title">' + escapeAttr(sec.section) + '</div>' +
+                            '<table class="report-table"><thead><tr><th>№</th><th>Позиция</th><th>Склад</th><th>Бар</th><th>Итого</th></tr></thead><tbody>';
+                    for (var r = 0; r < sec.rows.length; r++) {
+                        var row = sec.rows[r];
+                        html += '<tr><td>' + row.num + '</td><td>' + escapeAttr(row.name) + '</td><td>' + escapeAttr(row.w) + '</td><td>' + escapeAttr(row.b) + '</td><td>' + escapeAttr(row.total) + '</td></tr>';
+                    }
+                    html += '</tbody></table></div>';
+                }
+                scrollEl.innerHTML = html;
+                document.getElementById('sendModal').classList.remove('hidden');
+            }
+
             function updateCounter() {
-                var filled = 0;
-                var idx = 1;
+                var filled = 0, idx = 1;
                 for (var s = 0; s < INVENTORY_DATA.length; s++) {
                     var items = INVENTORY_DATA[s].items;
                     for (var i = 0; i < items.length; i++) {
@@ -1226,31 +1325,21 @@
                 var query = document.getElementById('searchInput').value.toLowerCase().trim();
                 var sections = document.querySelectorAll('.section-block');
                 var visibleTotal = 0;
-
                 for (var s = 0; s < sections.length; s++) {
-                    var sec = sections[s];
-                    var secName = (sec.getAttribute('data-section') || '').toLowerCase();
+                    var sec = sections[s], secName = (sec.getAttribute('data-section') || '').toLowerCase();
                     var secMatch = query && secName.indexOf(query) !== -1;
-                    var cards = sec.querySelectorAll('.item-card');
-                    var visibleInSec = 0;
-
+                    var cards = sec.querySelectorAll('.item-card'), visibleInSec = 0;
                     for (var c = 0; c < cards.length; c++) {
-                        var card = cards[c];
-                        var itemName = (card.getAttribute('data-name') || '').toLowerCase();
+                        var card = cards[c], itemName = (card.getAttribute('data-name') || '').toLowerCase();
                         var isFilled = card.getAttribute('data-filled') === 'true';
-
                         if ((!query || secMatch || itemName.indexOf(query) !== -1) && (!showOnlyFilled || isFilled)) {
-                            card.classList.remove('hidden');
-                            visibleInSec++;
-                            visibleTotal++;
+                            card.classList.remove('hidden'); visibleInSec++; visibleTotal++;
                         } else {
                             card.classList.add('hidden');
                         }
                     }
-
                     sec.classList.toggle('hidden', visibleInSec === 0);
                 }
-
                 document.getElementById('emptyState').style.display = visibleTotal === 0 ? 'block' : 'none';
             }
 
@@ -1272,7 +1361,6 @@
                     totalEl.textContent = info.text;
                     totalEl.className = 'total-value' + (info.isNonZero ? ' nonzero' : '');
                 }
-
                 var subEl = document.getElementById('sub-' + id);
                 if (subEl) subEl.textContent = info.sub;
 
@@ -1292,14 +1380,10 @@
                     '<div class="spark-group">' +
                         '<div class="spark-label ' + labelClass + '">' + labelText + '</div>' +
                         '<div class="inputs-grid">' +
-                            '<div class="input-group">' +
-                                '<label for="' + wField + '-' + id + '">Склад</label>' +
-                                '<input id="' + wField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + wField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(wVal) + '" placeholder="0">' +
-                            '</div>' +
-                            '<div class="input-group">' +
-                                '<label for="' + bField + '-' + id + '">Бар</label>' +
-                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1л 340мл">' +
-                            '</div>' +
+                            '<div class="input-group"><label for="' + wField + '-' + id + '">Склад</label>' +
+                                '<input id="' + wField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + wField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(wVal) + '" placeholder="0"></div>' +
+                            '<div class="input-group"><label for="' + bField + '-' + id + '">Бар</label>' +
+                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1л 340мл"></div>' +
                         '</div>' +
                     '</div>'
                 );
@@ -1322,11 +1406,9 @@
                     secEl.appendChild(titleEl);
 
                     for (var i = 0; i < group.items.length; i++) {
-                        var id = globalId++;
-                        var name = group.items[i];
+                        var id = globalId++, name = group.items[i];
                         var entry = normalizeEntry(id, name, qtyState[id]);
-                        var cfg = getUnitConfig(id, name);
-                        var info = formatTotal(id, name, entry);
+                        var cfg = getUnitConfig(id, name), info = formatTotal(id, name, entry);
 
                         var card = document.createElement('div');
                         card.id = 'card-' + id;
@@ -1335,51 +1417,32 @@
                         card.setAttribute('data-name', name);
                         card.setAttribute('data-filled', info.isNonZero ? 'true' : 'false');
 
-                        var inputsHtml = '';
-                        if (isBonAqua(name)) {
-                            inputsHtml =
-                                buildSubGroup(id, name, 'Газ', '', 'gw', 'gb', entry.gw, entry.gb) +
-                                buildSubGroup(id, name, 'Негаз', 'still', 'sw', 'sb', entry.sw, entry.sb);
-                        } else if (isRichGlassJuice(name)) {
-                            inputsHtml =
-                                buildSubGroup(id, name, 'Вишня', 'cherry', 'cw', 'cb', entry.cw, entry.cb) +
-                                buildSubGroup(id, name, 'Апельсин', 'orange', 'ow', 'ob', entry.ow, entry.ob) +
-                                buildSubGroup(id, name, 'Яблоко', 'apple', 'aw', 'ab', entry.aw, entry.ab);
-                        } else {
-                            inputsHtml =
-                                '<div class="inputs-grid">' +
-                                    '<div class="input-group">' +
-                                        '<label for="w-' + id + '">Склад</label>' +
-                                        '<input id="w-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="w" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.w) + '" placeholder="0">' +
-                                    '</div>' +
-                                    '<div class="input-group">' +
-                                        '<label for="b-' + id + '">Бар</label>' +
-                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1л 340мл">' +
-                                    '</div>' +
-                                '</div>';
-                        }
+                        var inputsHtml = isBonAqua(name)
+                            ? buildSubGroup(id, name, 'Газ', '', 'gw', 'gb', entry.gw, entry.gb) + buildSubGroup(id, name, 'Негаз', 'still', 'sw', 'sb', entry.sw, entry.sb)
+                            : isRichGlassJuice(name)
+                                ? buildSubGroup(id, name, 'Вишня', 'cherry', 'cw', 'cb', entry.cw, entry.cb) +
+                                  buildSubGroup(id, name, 'Апельсин', 'orange', 'ow', 'ob', entry.ow, entry.ob) +
+                                  buildSubGroup(id, name, 'Яблоко', 'apple', 'aw', 'ab', entry.aw, entry.ab)
+                                : '<div class="inputs-grid">' +
+                                    '<div class="input-group"><label for="w-' + id + '">Склад</label>' +
+                                        '<input id="w-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="w" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.w) + '" placeholder="0"></div>' +
+                                    '<div class="input-group"><label for="b-' + id + '">Бар</label>' +
+                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1л 340мл"></div>' +
+                                  '</div>';
 
                         card.innerHTML =
-                            '<div class="item-header">' +
-                                '<div class="item-name-wrap">' +
-                                    '<div class="item-name"><span class="item-num">' + id + '.</span>' + escapeAttr(name) + '</div>' +
-                                    '<button type="button" id="badge-' + id + '" class="unit-badge" data-id="' + id + '" data-name="' + escapeAttr(name) + '">' +
-                                        escapeAttr(formatBadgeText(cfg)) + ' ✎' +
-                                    '</button>' +
-                                '</div>' +
-                                '<div class="item-total-box">' +
-                                    '<span class="total-label">Итого</span>' +
-                                    '<span id="total-' + id + '" class="total-value' + (info.isNonZero ? ' nonzero' : '') + '">' + escapeAttr(info.text) + '</span>' +
-                                    '<span id="sub-' + id + '" class="total-sub">' + escapeAttr(info.sub) + '</span>' +
-                                '</div>' +
-                            '</div>' +
-                            inputsHtml;
-
+                            '<div class="item-header"><div class="item-name-wrap">' +
+                                '<div class="item-name"><span class="item-num">' + id + '.</span>' + escapeAttr(name) + '</div>' +
+                                '<button type="button" id="badge-' + id + '" class="unit-badge" data-id="' + id + '" data-name="' + escapeAttr(name) + '">' + escapeAttr(formatBadgeText(cfg)) + ' ✎</button>' +
+                            '</div><div class="item-total-box">' +
+                                '<span class="total-label">Итого</span>' +
+                                '<span id="total-' + id + '" class="total-value' + (info.isNonZero ? ' nonzero' : '') + '">' + escapeAttr(info.text) + '</span>' +
+                                '<span id="sub-' + id + '" class="total-sub">' + escapeAttr(info.sub) + '</span>' +
+                            '</div></div>' + inputsHtml;
                         secEl.appendChild(card);
                     }
                     container.appendChild(secEl);
                 }
-
                 updateCounter();
                 applyFilters();
             }
@@ -1388,16 +1451,12 @@
                 editingItemId = id;
                 var cfg = getUnitConfig(id, itemName);
                 selectedUnitType = cfg.type;
-
                 document.getElementById('unitModalItemName').textContent = itemName;
                 document.getElementById('unitSizeInput').value = cfg.size || '';
-
                 var grid = document.getElementById('unitGrid');
                 grid.innerHTML = '';
-
                 for (var i = 0; i < UNIT_TYPES.length; i++) {
-                    var ut = UNIT_TYPES[i];
-                    var btn = document.createElement('button');
+                    var ut = UNIT_TYPES[i], btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'unit-option' + (ut.id === selectedUnitType ? ' selected' : '');
                     btn.textContent = ut.label;
@@ -1406,14 +1465,11 @@
                         return function () {
                             selectedUnitType = unitId;
                             var allOpts = grid.querySelectorAll('.unit-option');
-                            for (var j = 0; j < allOpts.length; j++) {
-                                allOpts[j].classList.toggle('selected', allOpts[j].getAttribute('data-unit') === unitId);
-                            }
+                            for (var j = 0; j < allOpts.length; j++) allOpts[j].classList.toggle('selected', allOpts[j].getAttribute('data-unit') === unitId);
                         };
                     })(ut.id));
                     grid.appendChild(btn);
                 }
-
                 document.getElementById('unitModal').classList.remove('hidden');
             }
 
@@ -1428,6 +1484,13 @@
                 var clearSearchBtn = document.getElementById('clearSearchBtn');
                 var filterFilledBtn = document.getElementById('filterFilledBtn');
 
+                var sendModal = document.getElementById('sendModal');
+                var openSendBtn = document.getElementById('openSendBtn');
+                var closeSendBtn = document.getElementById('closeSendBtn');
+                var copyReportBtn = document.getElementById('copyReportBtn');
+                var shareReportBtn = document.getElementById('shareReportBtn');
+                var downloadCsvBtn = document.getElementById('downloadCsvBtn');
+
                 var resetModal = document.getElementById('resetModal');
                 var openResetBtn = document.getElementById('openResetBtn');
                 var cancelResetBtn = document.getElementById('cancelResetBtn');
@@ -1439,19 +1502,11 @@
 
                 container.addEventListener('input', function (e) {
                     if (!e.target.classList.contains('qty-input')) return;
-                    var id = e.target.getAttribute('data-id');
-                    var field = e.target.getAttribute('data-field');
-                    var name = e.target.getAttribute('data-name');
-
+                    var id = e.target.getAttribute('data-id'), field = e.target.getAttribute('data-field'), name = e.target.getAttribute('data-name');
                     var entry = normalizeEntry(id, name, qtyState[id]);
                     entry[field] = e.target.value;
-
-                    if (isEntryEmpty(id, name, entry)) {
-                        delete qtyState[id];
-                    } else {
-                        qtyState[id] = entry;
-                    }
-
+                    if (isEntryEmpty(id, name, entry)) delete qtyState[id];
+                    else qtyState[id] = entry;
                     saveQtyState();
                     updateItemDisplay(id, name);
                     updateCounter();
@@ -1459,26 +1514,60 @@
                 });
 
                 container.addEventListener('click', function (e) {
-                    if (e.target.classList.contains('unit-badge')) {
-                        openUnitModal(e.target.getAttribute('data-id'), e.target.getAttribute('data-name'));
-                    }
+                    if (e.target.classList.contains('unit-badge')) openUnitModal(e.target.getAttribute('data-id'), e.target.getAttribute('data-name'));
                 });
 
                 searchInput.addEventListener('input', function () {
                     clearSearchBtn.style.display = searchInput.value.trim() ? 'block' : 'none';
                     applyFilters();
                 });
-
                 clearSearchBtn.addEventListener('click', function () {
-                    searchInput.value = '';
-                    clearSearchBtn.style.display = 'none';
-                    applyFilters();
+                    searchInput.value = ''; clearSearchBtn.style.display = 'none'; applyFilters();
+                });
+                filterFilledBtn.addEventListener('click', function () {
+                    showOnlyFilled = !showOnlyFilled; filterFilledBtn.classList.toggle('active', showOnlyFilled); applyFilters();
                 });
 
-                filterFilledBtn.addEventListener('click', function () {
-                    showOnlyFilled = !showOnlyFilled;
-                    filterFilledBtn.classList.toggle('active', showOnlyFilled);
-                    applyFilters();
+                openSendBtn.addEventListener('click', openSendModal);
+                closeSendBtn.addEventListener('click', function () { sendModal.classList.add('hidden'); });
+                sendModal.addEventListener('click', function (e) { if (e.target === sendModal) sendModal.classList.add('hidden'); });
+
+                copyReportBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    var text = buildPlainTextReport(report);
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () { showToast('Таблица скопирована'); }).catch(function () { fallbackCopy(text); });
+                    } else {
+                        fallbackCopy(text);
+                    }
+                });
+
+                shareReportBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    var text = buildPlainTextReport(report);
+                    if (navigator.share) {
+                        navigator.share({ title: 'Заявочник бара', text: text }).catch(function () {});
+                    } else {
+                        fallbackCopy(text);
+                    }
+                });
+
+                downloadCsvBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    var blob = new Blob([buildCsvReport(report)], { type: 'text/csv;charset=utf-8;' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    var d = new Date().toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = 'zayavochnik-' + d + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('CSV сохранён');
                 });
 
                 openResetBtn.addEventListener('click', function () { resetModal.classList.remove('hidden'); });
@@ -1486,42 +1575,36 @@
                 resetModal.addEventListener('click', function (e) { if (e.target === resetModal) resetModal.classList.add('hidden'); });
 
                 confirmResetBtn.addEventListener('click', function () {
-                    qtyState = {};
-                    saveQtyState();
-                    showOnlyFilled = false;
-                    filterFilledBtn.classList.remove('active');
-                    resetModal.classList.add('hidden');
-                    renderInventory();
-                    window.scrollTo(0, 0);
+                    qtyState = {}; saveQtyState(); showOnlyFilled = false;
+                    filterFilledBtn.classList.remove('active'); resetModal.classList.add('hidden');
+                    renderInventory(); window.scrollTo(0, 0);
                 });
 
                 cancelUnitBtn.addEventListener('click', closeUnitModal);
                 unitModal.addEventListener('click', function (e) { if (e.target === unitModal) closeUnitModal(); });
-
                 saveUnitBtn.addEventListener('click', function () {
                     if (!editingItemId) return;
                     var sizeVal = document.getElementById('unitSizeInput').value.trim();
                     var itemName = document.getElementById('unitModalItemName').textContent;
-
                     unitState[editingItemId] = { type: selectedUnitType, size: sizeVal };
-                    saveUnitState();
-                    updateItemDisplay(editingItemId, itemName);
-                    closeUnitModal();
+                    saveUnitState(); updateItemDisplay(editingItemId, itemName); closeUnitModal();
                 });
             }
 
-            function startApp() {
-                setupManifest();
-                loadAllState();
-                renderInventory();
-                initEvents();
+            function fallbackCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showToast('Таблица скопирована'); } catch (e) { showToast('Не удалось скопировать'); }
+                document.body.removeChild(ta);
             }
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', startApp);
-            } else {
-                startApp();
-            }
+            function startApp() { setupManifest(); loadAllState(); renderInventory(); initEvents(); }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp);
+            else startApp();
         })();
     </script>
 </body>
