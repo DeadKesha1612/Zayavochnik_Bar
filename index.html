@@ -38,6 +38,9 @@
             --unit-bg: #1e293b;
             --unit-border: #334155;
             --unit-text: #38bdf8;
+            --flavor-cherry: #fb7185;
+            --flavor-orange: #fb923c;
+            --flavor-apple: #4ade80;
         }
 
         html {
@@ -317,7 +320,7 @@
         .item-total-box {
             text-align: right;
             flex-shrink: 0;
-            min-width: 84px;
+            max-width: 150px;
         }
 
         .total-label {
@@ -329,10 +332,10 @@
         }
 
         .total-value {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--text-dim);
-            white-space: nowrap;
+            word-break: break-word;
         }
 
         .total-value.nonzero {
@@ -368,6 +371,18 @@
 
         .spark-label.still {
             color: var(--unit-text);
+        }
+
+        .spark-label.cherry {
+            color: var(--flavor-cherry);
+        }
+
+        .spark-label.orange {
+            color: var(--flavor-orange);
+        }
+
+        .spark-label.apple {
+            color: var(--flavor-apple);
         }
 
         .input-group label {
@@ -546,7 +561,7 @@
 
     <div class="hint-box">
         <div class="hint-inner">
-            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>2 + 340мл</code>). Для Бонаквы отдельные поля «Газ» и «Негаз».
+            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>2 + 340мл</code>). Для Бонаквы и Сок Рич стекло — раздельные поля.
         </div>
     </div>
 
@@ -560,7 +575,7 @@
         <div class="modal-card">
             <div class="modal-title">Обнулить все остатки?</div>
             <div class="modal-desc">
-                Все введённые значения в полях «Склад» и «Бар» (включая газ и негаз) будут очищены. Названия позиций, порядок и настроенные категории тары сохранятся.
+                Все введённые значения в полях «Склад» и «Бар» (включая газ/негаз и вкусы сока) будут очищены. Названия позиций, порядок и настроенные категории тары сохранятся.
             </div>
             <div class="modal-actions">
                 <button id="cancelResetBtn" type="button" class="btn-modal btn-cancel">Отмена</button>
@@ -626,10 +641,10 @@
                 } catch (e) {}
             }
 
-            var STORAGE_QTY_KEY = 'bar_zayavochnik_qty_v3';
-            var STORAGE_UNITS_KEY = 'bar_zayavochnik_units_v3';
-            var LEGACY_QTY_KEY = 'bar_zayavochnik_qty_v2';
-            var LEGACY_UNITS_KEY = 'bar_zayavochnik_units_v2';
+            var STORAGE_QTY_KEY = 'bar_zayavochnik_qty_v4';
+            var STORAGE_UNITS_KEY = 'bar_zayavochnik_units_v4';
+            var LEGACY_QTY_KEYS = ['bar_zayavochnik_qty_v3', 'bar_zayavochnik_qty_v2'];
+            var LEGACY_UNITS_KEYS = ['bar_zayavochnik_units_v3', 'bar_zayavochnik_units_v2'];
 
             var UNIT_TYPES = [
                 { id: 'but', label: 'Бутылка (бут)', short: 'бут', mode: 'count' },
@@ -897,6 +912,10 @@
                 return name.toLowerCase().indexOf('бонаква') !== -1;
             }
 
+            function isRichGlassJuice(name) {
+                return name.toLowerCase().indexOf('сок рич стекло') !== -1;
+            }
+
             function safeGetItem(key) {
                 try {
                     return window.localStorage ? window.localStorage.getItem(key) : null;
@@ -923,6 +942,16 @@
                         sb: e.sb || ''
                     };
                 }
+                if (isRichGlassJuice(itemName)) {
+                    return {
+                        cw: e.cw || e.w || '',
+                        cb: e.cb || e.b || '',
+                        ow: e.ow || '',
+                        ob: e.ob || '',
+                        aw: e.aw || '',
+                        ab: e.ab || ''
+                    };
+                }
                 return {
                     w: e.w || '',
                     b: e.b || ''
@@ -935,6 +964,11 @@
                     return !(entry.gw || '').trim() && !(entry.gb || '').trim() &&
                            !(entry.sw || '').trim() && !(entry.sb || '').trim();
                 }
+                if (isRichGlassJuice(itemName)) {
+                    return !(entry.cw || '').trim() && !(entry.cb || '').trim() &&
+                           !(entry.ow || '').trim() && !(entry.ob || '').trim() &&
+                           !(entry.aw || '').trim() && !(entry.ab || '').trim();
+                }
                 return !(entry.w || '').trim() && !(entry.b || '').trim();
             }
 
@@ -943,8 +977,13 @@
                 var migratedQty = false;
 
                 if (!qRaw) {
-                    qRaw = safeGetItem(LEGACY_QTY_KEY);
-                    if (qRaw) migratedQty = true;
+                    for (var lq = 0; lq < LEGACY_QTY_KEYS.length; lq++) {
+                        qRaw = safeGetItem(LEGACY_QTY_KEYS[lq]);
+                        if (qRaw) {
+                            migratedQty = true;
+                            break;
+                        }
+                    }
                 }
 
                 try {
@@ -976,8 +1015,13 @@
                 var uRaw = safeGetItem(STORAGE_UNITS_KEY);
                 var migratedUnits = false;
                 if (!uRaw) {
-                    uRaw = safeGetItem(LEGACY_UNITS_KEY);
-                    if (uRaw) migratedUnits = true;
+                    for (var lu = 0; lu < LEGACY_UNITS_KEYS.length; lu++) {
+                        uRaw = safeGetItem(LEGACY_UNITS_KEYS[lu]);
+                        if (uRaw) {
+                            migratedUnits = true;
+                            break;
+                        }
+                    }
                 }
 
                 try {
@@ -1118,6 +1162,10 @@
 
             function formatTotal(id, itemName, entry) {
                 var e = entry || {};
+                var cfg = getUnitConfig(id, itemName);
+                var meta = getUnitMeta(cfg.type);
+                var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
+
                 if (isBonAqua(itemName)) {
                     var gas = formatSingleTotal(id, itemName, e.gw, e.gb);
                     var still = formatSingleTotal(id, itemName, e.sw, e.sb);
@@ -1128,15 +1176,32 @@
                     if (gas.isNonZero) parts.push('газ: ' + gas.text);
                     if (still.isNonZero) parts.push('негаз: ' + still.text);
 
-                    var cfg = getUnitConfig(id, itemName);
-                    var meta = getUnitMeta(cfg.type);
-                    var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
                     var sub = '';
                     if (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') {
                         sub = '∑ ' + trimNumber((gas.raw + still.raw) * sizeNum, 2) + ' л';
                     }
 
                     return { text: parts.join(' / '), sub: sub, isNonZero: true };
+                }
+
+                if (isRichGlassJuice(itemName)) {
+                    var cherry = formatSingleTotal(id, itemName, e.cw, e.cb);
+                    var orange = formatSingleTotal(id, itemName, e.ow, e.ob);
+                    var apple = formatSingleTotal(id, itemName, e.aw, e.ab);
+                    var hasAny = cherry.isNonZero || orange.isNonZero || apple.isNonZero;
+                    if (!hasAny) return { text: '0', sub: '', isNonZero: false };
+
+                    var fParts = [];
+                    if (cherry.isNonZero) fParts.push('вишня: ' + cherry.text);
+                    if (orange.isNonZero) fParts.push('апельсин: ' + orange.text);
+                    if (apple.isNonZero) fParts.push('яблоко: ' + apple.text);
+
+                    var fSub = '';
+                    if (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') {
+                        fSub = '∑ ' + trimNumber((cherry.raw + orange.raw + apple.raw) * sizeNum, 2) + ' л';
+                    }
+
+                    return { text: fParts.join(' / '), sub: fSub, isNonZero: true };
                 }
 
                 return formatSingleTotal(id, itemName, e.w, e.b);
@@ -1222,6 +1287,24 @@
                 return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             }
 
+            function buildSubGroup(id, name, labelText, labelClass, wField, bField, wVal, bVal) {
+                return (
+                    '<div class="spark-group">' +
+                        '<div class="spark-label ' + labelClass + '">' + labelText + '</div>' +
+                        '<div class="inputs-grid">' +
+                            '<div class="input-group">' +
+                                '<label for="' + wField + '-' + id + '">Склад</label>' +
+                                '<input id="' + wField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + wField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(wVal) + '" placeholder="0">' +
+                            '</div>' +
+                            '<div class="input-group">' +
+                                '<label for="' + bField + '-' + id + '">Бар</label>' +
+                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1л 340мл">' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
             function renderInventory() {
                 var container = document.getElementById('inventoryContainer');
                 container.innerHTML = '';
@@ -1244,7 +1327,6 @@
                         var entry = normalizeEntry(id, name, qtyState[id]);
                         var cfg = getUnitConfig(id, name);
                         var info = formatTotal(id, name, entry);
-                        var bonAqua = isBonAqua(name);
 
                         var card = document.createElement('div');
                         card.id = 'card-' + id;
@@ -1254,34 +1336,15 @@
                         card.setAttribute('data-filled', info.isNonZero ? 'true' : 'false');
 
                         var inputsHtml = '';
-                        if (bonAqua) {
+                        if (isBonAqua(name)) {
                             inputsHtml =
-                                '<div class="spark-group">' +
-                                    '<div class="spark-label">Газ</div>' +
-                                    '<div class="inputs-grid">' +
-                                        '<div class="input-group">' +
-                                            '<label for="gw-' + id + '">Склад</label>' +
-                                            '<input id="gw-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="gw" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.gw) + '" placeholder="0">' +
-                                        '</div>' +
-                                        '<div class="input-group">' +
-                                            '<label for="gb-' + id + '">Бар</label>' +
-                                            '<input id="gb-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="gb" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.gb) + '" placeholder="напр. 1л 340мл">' +
-                                        '</div>' +
-                                    '</div>' +
-                                '</div>' +
-                                '<div class="spark-group">' +
-                                    '<div class="spark-label still">Негаз</div>' +
-                                    '<div class="inputs-grid">' +
-                                        '<div class="input-group">' +
-                                            '<label for="sw-' + id + '">Склад</label>' +
-                                            '<input id="sw-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="sw" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.sw) + '" placeholder="0">' +
-                                        '</div>' +
-                                        '<div class="input-group">' +
-                                            '<label for="sb-' + id + '">Бар</label>' +
-                                            '<input id="sb-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="sb" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.sb) + '" placeholder="напр. 1л 340мл">' +
-                                        '</div>' +
-                                    '</div>' +
-                                '</div>';
+                                buildSubGroup(id, name, 'Газ', '', 'gw', 'gb', entry.gw, entry.gb) +
+                                buildSubGroup(id, name, 'Негаз', 'still', 'sw', 'sb', entry.sw, entry.sb);
+                        } else if (isRichGlassJuice(name)) {
+                            inputsHtml =
+                                buildSubGroup(id, name, 'Вишня', 'cherry', 'cw', 'cb', entry.cw, entry.cb) +
+                                buildSubGroup(id, name, 'Апельсин', 'orange', 'ow', 'ob', entry.ow, entry.ob) +
+                                buildSubGroup(id, name, 'Яблоко', 'apple', 'aw', 'ab', entry.aw, entry.ab);
                         } else {
                             inputsHtml =
                                 '<div class="inputs-grid">' +
