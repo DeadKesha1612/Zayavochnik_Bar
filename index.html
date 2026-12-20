@@ -645,7 +645,7 @@
 
     <div class="hint-box">
         <div class="hint-inner">
-            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>1 + 450мл</code>). Если задан объём тары — итог покажет <code>1 бут и 450 мл</code>.
+            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), тара + остаток (<code>3 450мл</code> или <code>3 + 450мл</code>). Итог покажет <code>3 бут и 450 мл</code>.
         </div>
     </div>
 
@@ -1125,25 +1125,68 @@
                 return UNIT_TYPES[0];
             }
 
-            function parseInput(str) {
-                if (!str || typeof str !== 'string') return { value: 0, hasVolume: false, hasWeight: false };
+            function parseInput(str, sizeNum, isCountMode) {
+                if (!str || typeof str !== 'string') {
+                    return { value: 0, units: 0, hasVolume: false, hasWeight: false, hasBare: false };
+                }
                 var normalized = str.toLowerCase().replace(/,/g, '.').trim();
-                if (!normalized) return { value: 0, hasVolume: false, hasWeight: false };
+                if (!normalized) {
+                    return { value: 0, units: 0, hasVolume: false, hasWeight: false, hasBare: false };
+                }
 
-                var total = 0, hasVolume = false, hasWeight = false;
+                var tokens = [];
+                var hasVolume = false, hasWeight = false, hasBare = false;
                 var regex = /(\d+(?:\.\d+)?)\s*(мл|ml|л|l|кг|kg|гр|г|g)?/g;
                 var match;
                 while ((match = regex.exec(normalized)) !== null) {
                     var num = parseFloat(match[1]);
                     if (isNaN(num)) continue;
-                    var unit = match[2];
-                    if (unit === 'мл' || unit === 'ml') { total += num / 1000; hasVolume = true; }
-                    else if (unit === 'л' || unit === 'l') { total += num; hasVolume = true; }
-                    else if (unit === 'гр' || unit === 'г' || unit === 'g') { total += num / 1000; hasWeight = true; }
-                    else if (unit === 'кг' || unit === 'kg') { total += num; hasWeight = true; }
-                    else { total += num; }
+                    var unit = match[2] || null;
+                    if (unit === 'мл' || unit === 'ml' || unit === 'л' || unit === 'l') hasVolume = true;
+                    else if (unit === 'гр' || unit === 'г' || unit === 'g' || unit === 'кг' || unit === 'kg') hasWeight = true;
+                    else hasBare = true;
+                    tokens.push({ num: num, unit: unit });
                 }
-                return { value: total, hasVolume: hasVolume, hasWeight: hasWeight };
+
+                var hasSize = !isNaN(sizeNum) && sizeNum > 0;
+                var mixedWithUnit = hasBare && (hasVolume || hasWeight);
+                var totalUnits = 0;
+                var totalBase = 0;
+
+                for (var i = 0; i < tokens.length; i++) {
+                    var t = tokens[i];
+                    if (t.unit === 'мл' || t.unit === 'ml') {
+                        var mlBase = t.num / 1000;
+                        totalBase += mlBase;
+                        totalUnits += hasSize ? (mlBase / sizeNum) : mlBase;
+                    } else if (t.unit === 'л' || t.unit === 'l') {
+                        totalBase += t.num;
+                        totalUnits += hasSize ? (t.num / sizeNum) : t.num;
+                    } else if (t.unit === 'гр' || t.unit === 'г' || t.unit === 'g') {
+                        var gBase = t.num / 1000;
+                        totalBase += gBase;
+                        totalUnits += hasSize ? (gBase / sizeNum) : gBase;
+                    } else if (t.unit === 'кг' || t.unit === 'kg') {
+                        totalBase += t.num;
+                        totalUnits += hasSize ? (t.num / sizeNum) : t.num;
+                    } else {
+                        if (isCountMode && (mixedWithUnit || hasSize)) {
+                            totalUnits += t.num;
+                            totalBase += hasSize ? (t.num * sizeNum) : t.num;
+                        } else {
+                            totalBase += t.num;
+                            totalUnits += hasSize ? (t.num / sizeNum) : t.num;
+                        }
+                    }
+                }
+
+                return {
+                    value: totalBase,
+                    units: totalUnits,
+                    hasVolume: hasVolume,
+                    hasWeight: hasWeight,
+                    hasBare: hasBare
+                };
             }
 
             function trimNumber(num, digits) { return Number(num.toFixed(digits)).toString(); }
@@ -1154,7 +1197,8 @@
                 var rem = totalLitersOrKg - whole * sizeNum;
                 if (rem < eps) rem = 0;
                 var remMinor = Math.round(rem * 1000);
-                if (remMinor >= Math.round(sizeNum * 1000)) {
+                var sizeMinor = Math.round(sizeNum * 1000);
+                if (sizeMinor > 0 && remMinor >= sizeMinor) {
                     whole += 1;
                     remMinor = 0;
                 }
@@ -1164,40 +1208,75 @@
                 return parts.length ? parts.join(' и ') : '0';
             }
 
-            function formatSingleTotal(id, itemName, wStr, bStr) {
-                var w = parseInput(wStr), b = parseInput(bStr);
-                var total = w.value + b.value;
-                var hasVolume = w.hasVolume || b.hasVolume;
-                var hasWeight = w.hasWeight || b.hasWeight;
-                if (total === 0) return { text: '0', sub: '', isNonZero: false, raw: 0 };
+            function formatBaseVolumeOrWeight(total, isWeight) {
+                var totalMinor = Math.round(total * 1000);
+                var major = Math.floor(totalMinor / 1000);
+                var minor = totalMinor % 1000;
+                if (isWeight) {
+                    return major > 0 && minor > 0 ? major + 'кг ' + minor + 'г' : (major > 0 ? major + ' кг' : minor + ' г');
+                }
+                return major > 0 && minor > 0 ? major + 'л ' + minor + 'мл' : (major > 0 ? major + ' л' : minor + ' мл');
+            }
 
-                var cfg = getUnitConfig(id, itemName), meta = getUnitMeta(cfg.type);
+            function formatSingleTotal(id, itemName, wStr, bStr) {
+                var cfg = getUnitConfig(id, itemName);
+                var meta = getUnitMeta(cfg.type);
                 var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
                 var hasSize = !isNaN(sizeNum) && sizeNum > 0;
+                var isCountMode = meta.mode === 'count';
 
-                if (meta.mode === 'volume' || hasVolume) {
-                    var totalMl = Math.round(total * 1000), liters = Math.floor(totalMl / 1000), ml = totalMl % 1000;
-                    var volText = liters > 0 && ml > 0 ? liters + 'л ' + ml + 'мл' : (liters > 0 ? liters + ' л' : ml + ' мл');
-                    if (hasSize && meta.mode !== 'volume') {
-                        var splitText = formatUnitsAndRemainder(total, sizeNum, meta.short, 'мл');
-                        return { text: splitText, sub: volText, isNonZero: true, raw: total };
-                    }
-                    return { text: volText, sub: '', isNonZero: true, raw: total };
+                var w = parseInput(wStr, sizeNum, isCountMode);
+                var b = parseInput(bStr, sizeNum, isCountMode);
+
+                var totalBase = w.value + b.value;
+                var totalUnits = w.units + b.units;
+                var hasVolume = w.hasVolume || b.hasVolume;
+                var hasWeight = w.hasWeight || b.hasWeight;
+                var hasBare = w.hasBare || b.hasBare;
+
+                if (totalBase === 0 && totalUnits === 0) {
+                    return { text: '0', sub: '', isNonZero: false, rawUnits: 0, rawBase: 0 };
                 }
 
-                if (meta.mode === 'weight' || hasWeight) {
-                    var totalG = Math.round(total * 1000), kg = Math.floor(totalG / 1000), g = totalG % 1000;
-                    var weightText = kg > 0 && g > 0 ? kg + 'кг ' + g + 'г' : (kg > 0 ? kg + ' кг' : g + ' г');
-                    if (hasSize && meta.mode !== 'weight') {
-                        var splitW = formatUnitsAndRemainder(total, sizeNum, meta.short, 'г');
-                        return { text: splitW, sub: weightText, isNonZero: true, raw: total };
-                    }
-                    return { text: weightText, sub: '', isNonZero: true, raw: total };
+                if (meta.mode === 'volume') {
+                    return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
                 }
 
-                var countText = trimNumber(total, 3) + ' ' + meta.short;
-                var countSub = hasSize ? trimNumber(total * sizeNum, 2) + ' л' : '';
-                return { text: countText, sub: countSub, isNonZero: true, raw: total };
+                if (meta.mode === 'weight') {
+                    return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                }
+
+                if (hasVolume && hasSize) {
+                    return {
+                        text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'мл'),
+                        sub: formatBaseVolumeOrWeight(totalBase, false),
+                        isNonZero: true,
+                        rawUnits: totalUnits,
+                        rawBase: totalBase
+                    };
+                }
+
+                if (hasWeight && hasSize) {
+                    return {
+                        text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'г'),
+                        sub: formatBaseVolumeOrWeight(totalBase, true),
+                        isNonZero: true,
+                        rawUnits: totalUnits,
+                        rawBase: totalBase
+                    };
+                }
+
+                if (hasVolume) {
+                    return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                }
+
+                if (hasWeight) {
+                    return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                }
+
+                var countText = trimNumber(totalBase, 3) + ' ' + meta.short;
+                var countSub = (hasSize && hasBare) ? trimNumber(totalBase * sizeNum, 2) + ' л' : '';
+                return { text: countText, sub: countSub, isNonZero: true, rawUnits: totalBase, rawBase: totalBase * (hasSize ? sizeNum : 1) };
             }
 
             function formatTotal(id, itemName, entry) {
@@ -1212,7 +1291,7 @@
                     var parts = [];
                     if (gas.isNonZero) parts.push('газ: ' + gas.text);
                     if (still.isNonZero) parts.push('негаз: ' + still.text);
-                    var sub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((gas.raw + still.raw) * sizeNum, 2) + ' л' : '';
+                    var sub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((gas.rawUnits + still.rawUnits) * sizeNum, 2) + ' л' : '';
                     return { text: parts.join(' / '), sub: sub, isNonZero: true };
                 }
                 if (isRichGlassJuice(itemName)) {
@@ -1224,7 +1303,7 @@
                     if (cherry.isNonZero) fParts.push('вишня: ' + cherry.text);
                     if (orange.isNonZero) fParts.push('апельсин: ' + orange.text);
                     if (apple.isNonZero) fParts.push('яблоко: ' + apple.text);
-                    var fSub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((cherry.raw + orange.raw + apple.raw) * sizeNum, 2) + ' л' : '';
+                    var fSub = (!isNaN(sizeNum) && sizeNum > 0 && meta.mode === 'count') ? '∑ ' + trimNumber((cherry.rawUnits + orange.rawUnits + apple.rawUnits) * sizeNum, 2) + ' л' : '';
                     return { text: fParts.join(' / '), sub: fSub, isNonZero: true };
                 }
                 return formatSingleTotal(id, itemName, e.w, e.b);
@@ -1408,7 +1487,7 @@
                             '<div class="input-group"><label for="' + wField + '-' + id + '">Склад</label>' +
                                 '<input id="' + wField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + wField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(wVal) + '" placeholder="0"></div>' +
                             '<div class="input-group"><label for="' + bField + '-' + id + '">Бар</label>' +
-                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1 + 450мл"></div>' +
+                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 3 450мл"></div>' +
                         '</div>' +
                     '</div>'
                 );
@@ -1452,7 +1531,7 @@
                                     '<div class="input-group"><label for="w-' + id + '">Склад</label>' +
                                         '<input id="w-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="w" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.w) + '" placeholder="0"></div>' +
                                     '<div class="input-group"><label for="b-' + id + '">Бар</label>' +
-                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1 + 450мл"></div>' +
+                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 3 450мл"></div>' +
                                   '</div>';
 
                         card.innerHTML =
