@@ -1,12 +1,16 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Заявочник бара</title>
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Заявочник">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230a0e17'/%3E%3Ccircle cx='256' cy='256' r='194' fill='none' stroke='%2310b981' stroke-width='10' opacity='0.55'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M160 156h68l-14 42v124c0 16-12 28-28 28h-16c-16 0-28-12-28-28V198l-14-42z' stroke='%2334d399' stroke-width='18'/%3E%3Cpath d='M164 134h60v22h-60z' stroke='%2334d399' stroke-width='16'/%3E%3Cpath d='M256 170h32v-28h28v28h32l16 46v136c0 14-12 26-26 26h-82c-14 0-26-12-26-26V216l16-46z' stroke='%23f59e0b' stroke-width='18'/%3E%3Cpath d='M240 264h116' stroke='%23fbbf24' stroke-width='14'/%3E%3Crect x='146' y='230' width='220' height='152' rx='24' fill='%230f172a' stroke='%2338bdf8' stroke-width='14'/%3E%3Cpath d='M184 282l14 14 26-28' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M246 284h86' stroke='%23e2e8f0' stroke-width='14'/%3E%3Cpath d='M184 334l14 14 26-28' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M246 336h86' stroke='%23e2e8f0' stroke-width='14'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230a0e17'/%3E%3Ccircle cx='256' cy='256' r='194' fill='none' stroke='%2310b981' stroke-width='10' opacity='0.55'/%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M160 156h68l-14 42v124c0 16-12 28-28 28h-16c-16 0-28-12-28-28V198l-14-42z' stroke='%2334d399' stroke-width='18'/%3E%3Cpath d='M164 134h60v22h-60z' stroke='%2334d399' stroke-width='16'/%3E%3Cpath d='M256 170h32v-28h28v28h32l16 46v136c0 14-12 26-26 26h-82c-14 0-26-12-26-26V216l16-46z' stroke='%23f59e0b' stroke-width='18'/%3E%3Cpath d='M240 264h116' stroke='%23fbbf24' stroke-width='14'/%3E%3Crect x='146' y='230' width='220' height='152' rx='24' fill='%230f172a' stroke='%2338bdf8' stroke-width='14'/%3E%3Cpath d='M184 282l14 14 26-28' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M246 284h86' stroke='%23e2e8f0' stroke-width='14'/%3E%3Cpath d='M184 334l14 14 26-28' stroke='%2310b981' stroke-width='14'/%3E%3Cpath d='M246 336h86' stroke='%23e2e8f0' stroke-width='14'/%3E%3C/g%3E%3C/svg%3E">
     <style>
-        /* Базовый сброс и тёмная тема без внешних зависимостей */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -47,7 +51,6 @@
             line-height: 1.4;
         }
 
-        /* Закреплённая верхняя панель */
         .header {
             position: sticky;
             top: 0;
@@ -196,7 +199,6 @@
             background-color: var(--accent);
         }
 
-        /* Подсказка */
         .hint-box {
             max-width: 720px;
             margin: 10px auto 0;
@@ -224,7 +226,6 @@
             font-family: monospace;
         }
 
-        /* Основной список */
         .main-container {
             max-width: 720px;
             margin: 0 auto;
@@ -387,12 +388,10 @@
             padding: 0 16px;
         }
 
-        /* Утилита скрытия */
         .hidden {
             display: none !important;
         }
 
-        /* Модальные окна */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -497,7 +496,6 @@
 </head>
 <body>
 
-    <!-- Закреплённая верхняя панель -->
     <header class="header">
         <div class="header-inner">
             <div class="header-top">
@@ -506,7 +504,7 @@
                         <span class="status-dot"></span>
                         <span>Заявочник бара</span>
                     </div>
-                    <div id="counterText" class="counter-text">Посчитано: 0 из 180</div>
+                    <div id="counterText" class="counter-text">Посчитано: 0 из 0</div>
                 </div>
                 <button id="openResetBtn" type="button" class="btn-reset">
                     <span>↻</span>
@@ -526,22 +524,18 @@
         </div>
     </header>
 
-    <!-- Подсказка -->
     <div class="hint-box">
         <div class="hint-inner">
             <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>2 + 340мл</code>). Нажми на синий бейдж под названием, чтобы изменить тару или объём 1 шт.
         </div>
     </div>
 
-    <!-- Список позиций -->
     <main id="inventoryContainer" class="main-container"></main>
 
-    <!-- Пустой результат поиска -->
     <div id="emptyState" class="empty-state">
         По вашему запросу позиций не найдено.
     </div>
 
-    <!-- Модальное окно сброса остатков -->
     <div id="resetModal" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-title">Обнулить все остатки?</div>
@@ -555,7 +549,6 @@
         </div>
     </div>
 
-    <!-- Модальное окно редактирования единицы измерения / тары -->
     <div id="unitModal" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-title">Настройка тары</div>
@@ -579,9 +572,6 @@
             var STORAGE_QTY_KEY = 'bar_zayavochnik_qty_v2';
             var STORAGE_UNITS_KEY = 'bar_zayavochnik_units_v2';
 
-            /**
-             * Доступные категории тары / единиц измерения
-             */
             var UNIT_TYPES = [
                 { id: 'but', label: 'Бутылка (бут)', short: 'бут', mode: 'count' },
                 { id: 'l', label: 'Литры / мл (л)', short: 'л / мл', mode: 'volume' },
@@ -593,9 +583,6 @@
                 { id: 'box', label: 'Упаковка (уп)', short: 'уп', mode: 'count' }
             ];
 
-            /**
-             * Полный список разделов и позиций строго в указанном порядке
-             */
             var INVENTORY_DATA = [
                 {
                     section: 'ООО Метрополис',
@@ -841,16 +828,12 @@
                 TOTAL_ITEMS += INVENTORY_DATA[s].items.length;
             }
 
-            // Состояние: qtyState[id] = { w: '', b: '' }, unitState[id] = { type: 'but', size: '' }
             var qtyState = {};
             var unitState = {};
             var showOnlyFilled = false;
             var editingItemId = null;
             var selectedUnitType = 'but';
 
-            /**
-             * Безопасная работа с localStorage (не падает в ограниченном WebView)
-             */
             function safeGetItem(key) {
                 try {
                     return window.localStorage ? window.localStorage.getItem(key) : null;
@@ -864,9 +847,7 @@
                     if (window.localStorage) {
                         window.localStorage.setItem(key, val);
                     }
-                } catch (e) {
-                    // игнорируем ошибки квоты или запрета доступа
-                }
+                } catch (e) {}
             }
 
             function loadAllState() {
@@ -874,25 +855,17 @@
                     var qRaw = safeGetItem(STORAGE_QTY_KEY);
                     if (qRaw) {
                         var qParsed = JSON.parse(qRaw);
-                        if (qParsed && typeof qParsed === 'object') {
-                            qtyState = qParsed;
-                        }
+                        if (qParsed && typeof qParsed === 'object') qtyState = qParsed;
                     }
-                } catch (e) {
-                    qtyState = {};
-                }
+                } catch (e) { qtyState = {}; }
 
                 try {
                     var uRaw = safeGetItem(STORAGE_UNITS_KEY);
                     if (uRaw) {
                         var uParsed = JSON.parse(uRaw);
-                        if (uParsed && typeof uParsed === 'object') {
-                            unitState = uParsed;
-                        }
+                        if (uParsed && typeof uParsed === 'object') unitState = uParsed;
                     }
-                } catch (e) {
-                    unitState = {};
-                }
+                } catch (e) { unitState = {}; }
             }
 
             function saveQtyState() {
@@ -903,9 +876,6 @@
                 safeSetItem(STORAGE_UNITS_KEY, JSON.stringify(unitState));
             }
 
-            /**
-             * Определение категории тары по умолчанию по тексту названия
-             */
             function detectDefaultUnit(name) {
                 var lower = name.toLowerCase();
                 if (lower.indexOf('кега') !== -1) return { type: 'keg', size: '30' };
@@ -923,34 +893,23 @@
             }
 
             function getUnitConfig(id, itemName) {
-                if (unitState[id] && unitState[id].type) {
-                    return unitState[id];
-                }
+                if (unitState[id] && unitState[id].type) return unitState[id];
                 return detectDefaultUnit(itemName);
             }
 
             function getUnitMeta(typeId) {
                 for (var i = 0; i < UNIT_TYPES.length; i++) {
-                    if (UNIT_TYPES[i].id === typeId) {
-                        return UNIT_TYPES[i];
-                    }
+                    if (UNIT_TYPES[i].id === typeId) return UNIT_TYPES[i];
                 }
                 return UNIT_TYPES[0];
             }
 
-            /**
-             * Умный парсер строки ввода:
-             * Понимает числа (2, 0.5, 0,5), литры/мл (1л 340мл, 500мл), граммы/кг (500г, 1.2кг, 250гр),
-             * а также сложение через + или пробел (2 + 340мл).
-             */
             function parseInput(str) {
                 if (!str || typeof str !== 'string') {
                     return { value: 0, hasVolume: false, hasWeight: false };
                 }
                 var normalized = str.toLowerCase().replace(/,/g, '.').trim();
-                if (!normalized) {
-                    return { value: 0, hasVolume: false, hasWeight: false };
-                }
+                if (!normalized) return { value: 0, hasVolume: false, hasWeight: false };
 
                 var total = 0;
                 var hasVolume = false;
@@ -987,9 +946,6 @@
                 return Number(num.toFixed(digits)).toString();
             }
 
-            /**
-             * Расчёт и форматирование итога с учётом выбранной тары и объёма 1 шт
-             */
             function formatTotal(id, itemName, wStr, bStr) {
                 var w = parseInput(wStr);
                 var b = parseInput(bStr);
@@ -997,28 +953,22 @@
                 var hasVolume = w.hasVolume || b.hasVolume;
                 var hasWeight = w.hasWeight || b.hasWeight;
 
-                if (total === 0) {
-                    return { text: '0', sub: '', isNonZero: false };
-                }
+                if (total === 0) return { text: '0', sub: '', isNonZero: false };
 
                 var cfg = getUnitConfig(id, itemName);
                 var meta = getUnitMeta(cfg.type);
                 var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
                 var hasSize = !isNaN(sizeNum) && sizeNum > 0;
 
-                // Режим объёма (л / мл) или явно введены л/мл
                 if (meta.mode === 'volume' || hasVolume) {
                     var totalMl = Math.round(total * 1000);
                     var liters = Math.floor(totalMl / 1000);
                     var ml = totalMl % 1000;
                     var mainText = '';
-                    if (liters > 0 && ml > 0) {
-                        mainText = liters + 'л ' + ml + 'мл';
-                    } else if (liters > 0) {
-                        mainText = liters + ' л';
-                    } else {
-                        mainText = ml + ' мл';
-                    }
+                    if (liters > 0 && ml > 0) mainText = liters + 'л ' + ml + 'мл';
+                    else if (liters > 0) mainText = liters + ' л';
+                    else mainText = ml + ' мл';
+
                     var subText = '';
                     if (hasSize && meta.mode !== 'volume') {
                         subText = '≈ ' + trimNumber(total / sizeNum, 2) + ' ' + meta.short;
@@ -1026,29 +976,19 @@
                     return { text: mainText, sub: subText, isNonZero: true };
                 }
 
-                // Режим веса (кг / г) или явно введены кг/г
                 if (meta.mode === 'weight' || hasWeight) {
                     var totalG = Math.round(total * 1000);
                     var kg = Math.floor(totalG / 1000);
                     var g = totalG % 1000;
                     var weightText = '';
-                    if (kg > 0 && g > 0) {
-                        weightText = kg + 'кг ' + g + 'г';
-                    } else if (kg > 0) {
-                        weightText = kg + ' кг';
-                    } else {
-                        weightText = g + ' г';
-                    }
+                    if (kg > 0 && g > 0) weightText = kg + 'кг ' + g + 'г';
+                    else if (kg > 0) weightText = kg + ' кг';
+                    else weightText = g + ' г';
                     return { text: weightText, sub: '', isNonZero: true };
                 }
 
-                // Обычный штучный режим (бут, кега, шт, банка, пачка, уп)
                 var countText = trimNumber(total, 3) + ' ' + meta.short;
-                var countSub = '';
-                if (hasSize) {
-                    var approxL = total * sizeNum;
-                    countSub = trimNumber(approxL, 2) + ' л';
-                }
+                var countSub = hasSize ? trimNumber(total * sizeNum, 2) + ' л' : '';
                 return { text: countText, sub: countSub, isNonZero: true };
             }
 
@@ -1059,17 +999,12 @@
                     var items = INVENTORY_DATA[s].items;
                     for (var i = 0; i < items.length; i++) {
                         var entry = qtyState[idx];
-                        if (entry) {
-                            var res = formatTotal(idx, items[i], entry.w, entry.b);
-                            if (res.isNonZero) filled++;
-                        }
+                        if (entry && formatTotal(idx, items[i], entry.w, entry.b).isNonZero) filled++;
                         idx++;
                     }
                 }
                 var counterEl = document.getElementById('counterText');
-                if (counterEl) {
-                    counterEl.textContent = 'Посчитано: ' + filled + ' из ' + TOTAL_ITEMS;
-                }
+                if (counterEl) counterEl.textContent = 'Посчитано: ' + filled + ' из ' + TOTAL_ITEMS;
             }
 
             function applyFilters() {
@@ -1089,10 +1024,7 @@
                         var itemName = (card.getAttribute('data-name') || '').toLowerCase();
                         var isFilled = card.getAttribute('data-filled') === 'true';
 
-                        var matchSearch = !query || secMatch || itemName.indexOf(query) !== -1;
-                        var matchFilled = !showOnlyFilled || isFilled;
-
-                        if (matchSearch && matchFilled) {
+                        if ((!query || secMatch || itemName.indexOf(query) !== -1) && (!showOnlyFilled || isFilled)) {
                             card.classList.remove('hidden');
                             visibleInSec++;
                             visibleTotal++;
@@ -1101,23 +1033,15 @@
                         }
                     }
 
-                    if (visibleInSec > 0) {
-                        sec.classList.remove('hidden');
-                    } else {
-                        sec.classList.add('hidden');
-                    }
+                    sec.classList.toggle('hidden', visibleInSec === 0);
                 }
 
-                var emptyEl = document.getElementById('emptyState');
-                emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
+                document.getElementById('emptyState').style.display = visibleTotal === 0 ? 'block' : 'none';
             }
 
             function formatBadgeText(cfg) {
                 var meta = getUnitMeta(cfg.type);
-                if (cfg.size) {
-                    return meta.short + ' · ' + cfg.size;
-                }
-                return meta.short;
+                return cfg.size ? meta.short + ' · ' + cfg.size : meta.short;
             }
 
             function updateItemDisplay(id, itemName) {
@@ -1126,9 +1050,7 @@
                 var cfg = getUnitConfig(id, itemName);
 
                 var badgeEl = document.getElementById('badge-' + id);
-                if (badgeEl) {
-                    badgeEl.textContent = formatBadgeText(cfg) + ' ✎';
-                }
+                if (badgeEl) badgeEl.textContent = formatBadgeText(cfg) + ' ✎';
 
                 var totalEl = document.getElementById('total-' + id);
                 if (totalEl) {
@@ -1137,18 +1059,12 @@
                 }
 
                 var subEl = document.getElementById('sub-' + id);
-                if (subEl) {
-                    subEl.textContent = info.sub;
-                }
+                if (subEl) subEl.textContent = info.sub;
 
                 var cardEl = document.getElementById('card-' + id);
                 if (cardEl) {
                     cardEl.setAttribute('data-filled', info.isNonZero ? 'true' : 'false');
-                    if (info.isNonZero) {
-                        cardEl.classList.add('filled');
-                    } else {
-                        cardEl.classList.remove('filled');
-                    }
+                    cardEl.classList.toggle('filled', info.isNonZero);
                 }
             }
 
@@ -1159,7 +1075,6 @@
             function renderInventory() {
                 var container = document.getElementById('inventoryContainer');
                 container.innerHTML = '';
-
                 var globalId = 1;
 
                 for (var s = 0; s < INVENTORY_DATA.length; s++) {
@@ -1214,7 +1129,6 @@
 
                         secEl.appendChild(card);
                     }
-
                     container.appendChild(secEl);
                 }
 
@@ -1222,9 +1136,6 @@
                 applyFilters();
             }
 
-            /**
-             * Модальное окно выбора тары
-             */
             function openUnitModal(id, itemName) {
                 editingItemId = id;
                 var cfg = getUnitConfig(id, itemName);
@@ -1248,11 +1159,7 @@
                             selectedUnitType = unitId;
                             var allOpts = grid.querySelectorAll('.unit-option');
                             for (var j = 0; j < allOpts.length; j++) {
-                                if (allOpts[j].getAttribute('data-unit') === unitId) {
-                                    allOpts[j].classList.add('selected');
-                                } else {
-                                    allOpts[j].classList.remove('selected');
-                                }
+                                allOpts[j].classList.toggle('selected', allOpts[j].getAttribute('data-unit') === unitId);
                             }
                         };
                     })(ut.id));
@@ -1282,43 +1189,29 @@
                 var cancelUnitBtn = document.getElementById('cancelUnitBtn');
                 var saveUnitBtn = document.getElementById('saveUnitBtn');
 
-                // Ввод значений Склад / Бар
                 container.addEventListener('input', function (e) {
                     if (!e.target.classList.contains('qty-input')) return;
                     var id = e.target.getAttribute('data-id');
                     var field = e.target.getAttribute('data-field');
                     var name = e.target.getAttribute('data-name');
-                    var val = e.target.value;
 
-                    if (!qtyState[id]) {
-                        qtyState[id] = { w: '', b: '' };
-                    }
-                    qtyState[id][field] = val;
+                    if (!qtyState[id]) qtyState[id] = { w: '', b: '' };
+                    qtyState[id][field] = e.target.value;
 
-                    if (!qtyState[id].w.trim() && !qtyState[id].b.trim()) {
-                        delete qtyState[id];
-                    }
+                    if (!qtyState[id].w.trim() && !qtyState[id].b.trim()) delete qtyState[id];
 
                     saveQtyState();
                     updateItemDisplay(id, name);
                     updateCounter();
-
-                    if (showOnlyFilled) {
-                        applyFilters();
-                    }
+                    if (showOnlyFilled) applyFilters();
                 });
 
-                // Клик по бейджу тары
                 container.addEventListener('click', function (e) {
-                    var target = e.target;
-                    if (target.classList.contains('unit-badge')) {
-                        var id = target.getAttribute('data-id');
-                        var name = target.getAttribute('data-name');
-                        openUnitModal(id, name);
+                    if (e.target.classList.contains('unit-badge')) {
+                        openUnitModal(e.target.getAttribute('data-id'), e.target.getAttribute('data-name'));
                     }
                 });
 
-                // Поиск
                 searchInput.addEventListener('input', function () {
                     clearSearchBtn.style.display = searchInput.value.trim() ? 'block' : 'none';
                     applyFilters();
@@ -1330,32 +1223,17 @@
                     applyFilters();
                 });
 
-                // Фильтр "Заполненные"
                 filterFilledBtn.addEventListener('click', function () {
                     showOnlyFilled = !showOnlyFilled;
-                    if (showOnlyFilled) {
-                        filterFilledBtn.classList.add('active');
-                    } else {
-                        filterFilledBtn.classList.remove('active');
-                    }
+                    filterFilledBtn.classList.toggle('active', showOnlyFilled);
                     applyFilters();
                 });
 
-                // Модалка сброса остатков
-                openResetBtn.addEventListener('click', function () {
-                    resetModal.classList.remove('hidden');
-                });
-
-                cancelResetBtn.addEventListener('click', function () {
-                    resetModal.classList.add('hidden');
-                });
-
-                resetModal.addEventListener('click', function (e) {
-                    if (e.target === resetModal) resetModal.classList.add('hidden');
-                });
+                openResetBtn.addEventListener('click', function () { resetModal.classList.remove('hidden'); });
+                cancelResetBtn.addEventListener('click', function () { resetModal.classList.add('hidden'); });
+                resetModal.addEventListener('click', function (e) { if (e.target === resetModal) resetModal.classList.add('hidden'); });
 
                 confirmResetBtn.addEventListener('click', function () {
-                    // Сбрасываем ТОЛЬКО остатки, настройки тары НЕ трогаем
                     qtyState = {};
                     saveQtyState();
                     showOnlyFilled = false;
@@ -1365,28 +1243,21 @@
                     window.scrollTo(0, 0);
                 });
 
-                // Модалка тары
                 cancelUnitBtn.addEventListener('click', closeUnitModal);
-                unitModal.addEventListener('click', function (e) {
-                    if (e.target === unitModal) closeUnitModal();
-                });
+                unitModal.addEventListener('click', function (e) { if (e.target === unitModal) closeUnitModal(); });
 
                 saveUnitBtn.addEventListener('click', function () {
                     if (!editingItemId) return;
                     var sizeVal = document.getElementById('unitSizeInput').value.trim();
                     var itemName = document.getElementById('unitModalItemName').textContent;
 
-                    unitState[editingItemId] = {
-                        type: selectedUnitType,
-                        size: sizeVal
-                    };
+                    unitState[editingItemId] = { type: selectedUnitType, size: sizeVal };
                     saveUnitState();
                     updateItemDisplay(editingItemId, itemName);
                     closeUnitModal();
                 });
             }
 
-            // Мгновенный запуск (работает даже если DOMContentLoaded уже сработал)
             function startApp() {
                 loadAllState();
                 renderInventory();
@@ -1402,4 +1273,3 @@
     </script>
 </body>
 </html>
-```
