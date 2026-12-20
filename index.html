@@ -1,0 +1,1405 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Заявочник бара</title>
+    <style>
+        /* Базовый сброс и тёмная тема без внешних зависимостей */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-main: #0a0e17;
+            --bg-header: rgba(15, 23, 42, 0.96);
+            --bg-card: #111827;
+            --bg-card-filled: rgba(16, 185, 129, 0.12);
+            --bg-input: #030712;
+            --border: #1e293b;
+            --border-filled: rgba(16, 185, 129, 0.45);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent: #10b981;
+            --accent-amber: #f59e0b;
+            --danger: #e11d48;
+            --danger-hover: #be123c;
+            --unit-bg: #1e293b;
+            --unit-border: #334155;
+            --unit-text: #38bdf8;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 84px;
+            line-height: 1.4;
+        }
+
+        /* Закреплённая верхняя панель */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .title-block {
+            min-width: 0;
+        }
+
+        .app-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .counter-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-reset {
+            background-color: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-reset:active {
+            background-color: var(--danger-hover);
+            transform: scale(0.98);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--unit-border);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 9px 32px 9px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .btn-clear-search {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            padding: 4px 6px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-filter {
+            background-color: var(--bg-input);
+            border: 1px solid var(--unit-border);
+            color: var(--text-muted);
+            border-radius: 10px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-filter.active {
+            background-color: rgba(16, 185, 129, 0.18);
+            border-color: var(--accent);
+            color: #6ee7b7;
+        }
+
+        .filter-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-dim);
+        }
+
+        .btn-filter.active .filter-dot {
+            background-color: var(--accent);
+        }
+
+        /* Подсказка */
+        .hint-box {
+            max-width: 720px;
+            margin: 10px auto 0;
+            padding: 0 12px;
+        }
+
+        .hint-inner {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .hint-inner strong {
+            color: #34d399;
+        }
+
+        .hint-inner code {
+            color: #e2e8f0;
+            background: #1e293b;
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Основной список */
+        .main-container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .section-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent-amber);
+            background-color: #0f172a;
+            border-left: 4px solid var(--accent-amber);
+            padding: 8px 10px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .item-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-card.filled {
+            background-color: var(--bg-card-filled);
+            border-color: var(--border-filled);
+        }
+
+        .item-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .item-name-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .item-num {
+            color: var(--text-dim);
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .unit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 5px;
+            background-color: var(--unit-bg);
+            border: 1px solid var(--unit-border);
+            color: var(--unit-text);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .unit-badge:active {
+            background-color: #334155;
+        }
+
+        .item-total-box {
+            text-align: right;
+            flex-shrink: 0;
+            min-width: 64px;
+        }
+
+        .total-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 0.04em;
+        }
+
+        .total-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .total-value.nonzero {
+            color: #34d399;
+        }
+
+        .total-sub {
+            display: block;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 1px;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+
+        .qty-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--unit-border);
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 15px;
+            color: #ffffff;
+            outline: none;
+        }
+
+        .qty-input:focus {
+            border-color: var(--accent);
+        }
+
+        .qty-input::placeholder {
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            max-width: 720px;
+            margin: 32px auto;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            display: none;
+            padding: 0 16px;
+        }
+
+        /* Утилита скрытия */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(0, 0, 0, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 380px;
+            padding: 18px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .unit-option {
+            background-color: var(--bg-input);
+            border: 1px solid var(--unit-border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .unit-option.selected {
+            background-color: rgba(56, 189, 248, 0.18);
+            border-color: var(--unit-text);
+            color: #7dd3fc;
+            font-weight: 700;
+        }
+
+        .modal-field {
+            margin-bottom: 16px;
+        }
+
+        .modal-field label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .btn-save {
+            background-color: var(--accent);
+            color: #022c22;
+        }
+
+        .btn-danger-confirm {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Закреплённая верхняя панель -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="title-block">
+                    <div class="app-title">
+                        <span class="status-dot"></span>
+                        <span>Заявочник бара</span>
+                    </div>
+                    <div id="counterText" class="counter-text">Посчитано: 0 из 180</div>
+                </div>
+                <button id="openResetBtn" type="button" class="btn-reset">
+                    <span>↻</span>
+                    <span>Обнулить</span>
+                </button>
+            </div>
+            <div class="controls-row">
+                <div class="search-wrap">
+                    <input id="searchInput" type="text" class="search-input" placeholder="Поиск по названию или разделу...">
+                    <button id="clearSearchBtn" type="button" class="btn-clear-search" aria-label="Очистить">✕</button>
+                </div>
+                <button id="filterFilledBtn" type="button" class="btn-filter">
+                    <span class="filter-dot"></span>
+                    <span>Заполненные</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Подсказка -->
+    <div class="hint-box">
+        <div class="hint-inner">
+            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>2 + 340мл</code>). Нажми на синий бейдж под названием, чтобы изменить тару или объём 1 шт.
+        </div>
+    </div>
+
+    <!-- Список позиций -->
+    <main id="inventoryContainer" class="main-container"></main>
+
+    <!-- Пустой результат поиска -->
+    <div id="emptyState" class="empty-state">
+        По вашему запросу позиций не найдено.
+    </div>
+
+    <!-- Модальное окно сброса остатков -->
+    <div id="resetModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-title">Обнулить все остатки?</div>
+            <div class="modal-desc">
+                Все введённые значения в полях «Склад» и «Бар» будут очищены. Названия позиций, порядок и настроенные категории тары сохранятся.
+            </div>
+            <div class="modal-actions">
+                <button id="cancelResetBtn" type="button" class="btn-modal btn-cancel">Отмена</button>
+                <button id="confirmResetBtn" type="button" class="btn-modal btn-danger-confirm">Да, обнулить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования единицы измерения / тары -->
+    <div id="unitModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-title">Настройка тары</div>
+            <div id="unitModalItemName" class="modal-desc"></div>
+            <div id="unitGrid" class="unit-grid"></div>
+            <div class="modal-field">
+                <label for="unitSizeInput">Объём или вес 1 шт (необязательно, например: 0.5, 0.7, 0.75, 1, 30)</label>
+                <input id="unitSizeInput" type="text" class="qty-input" placeholder="Например: 0.5 или 30">
+            </div>
+            <div class="modal-actions">
+                <button id="cancelUnitBtn" type="button" class="btn-modal btn-cancel">Отмена</button>
+                <button id="saveUnitBtn" type="button" class="btn-modal btn-save">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_QTY_KEY = 'bar_zayavochnik_qty_v2';
+            var STORAGE_UNITS_KEY = 'bar_zayavochnik_units_v2';
+
+            /**
+             * Доступные категории тары / единиц измерения
+             */
+            var UNIT_TYPES = [
+                { id: 'but', label: 'Бутылка (бут)', short: 'бут', mode: 'count' },
+                { id: 'l', label: 'Литры / мл (л)', short: 'л / мл', mode: 'volume' },
+                { id: 'keg', label: 'Кега (кег)', short: 'кега', mode: 'count' },
+                { id: 'pcs', label: 'Штуки (шт)', short: 'шт', mode: 'count' },
+                { id: 'can', label: 'Банка (бан)', short: 'банка', mode: 'count' },
+                { id: 'pack', label: 'Пачка (пач)', short: 'пачка', mode: 'count' },
+                { id: 'kg', label: 'Вес (кг / г)', short: 'кг / г', mode: 'weight' },
+                { id: 'box', label: 'Упаковка (уп)', short: 'уп', mode: 'count' }
+            ];
+
+            /**
+             * Полный список разделов и позиций строго в указанном порядке
+             */
+            var INVENTORY_DATA = [
+                {
+                    section: 'ООО Метрополис',
+                    items: [
+                        'ТЕКИЛА Альта Коста хаус (0,5л)',
+                        'ВОДКА БЕЛАЯ БЕРЕЗКА (0,5л)',
+                        'ВОДКА БЕЛАЯ БЕРЕЗКА золотая (0,5л)',
+                        'ВОДКА ПЯТЬ ОЗЕР (0,5л)',
+                        'ВОДКА ХАСКИ (0,5л)',
+                        'Водка Хаски Северная смородина (0,5л)',
+                        'ВОДКА ХАСКИ ледяная клюква (0,5л)',
+                        'Настойка Онегин Яблочный МЕНЮ 36 (0,5л)',
+                        'Настойка Онегин Смородина МЕНЮ 36 (0,5л)',
+                        'Виски "Royal Рантобор" МЕНЮ 36 (0,7л)',
+                        'Вино ЗГУ ВБ Рислинг бел. сух. МЕНЮ 36 (0,75л)',
+                        'Вино "Бадагони Киндзмараули полусладкое красное" МЕНЮ 36 (0,75л)',
+                        'Вино "Бадагони Алазанская долина полусладкое красное" МЕНЮ 36 (0,75л)',
+                        'Вино "Бадагони Алазанская долина полусладкое белое" МЕНЮ 36 (0,75л)',
+                        'Вино Селект Блан Шато Тамань бел сух (0,75л)',
+                        'Вино Селект Руж Шато Тамань кр сух (0,75л)',
+                        'Вино Селект Руж Шато Тамань кр п/сл (0,75л)',
+                        'Вино Красное Тамани Шато Тамань кр сух (0,75л)',
+                        'Вино Роза Тамани Шато Тамань роз сух (0,75л)',
+                        'Джин Брум',
+                        'ИГРИСТОЕ ВИНО МАРТИНИ Bruni Асти МЕНЮ 36',
+                        'ИГРИСТОЕ ВИНО МАРТИНИ Bruni ПРОсеко МЕНЮ 36',
+                        'Водка Гастроном №1 классический',
+                        'ВИНО МАКИТРА КАБЕРНЕ красное п/сл',
+                        'ВИНО МАКИТРА КАБЕРНЕ красное сух',
+                        'ВИНО МАКИТРА ШАРДОНЕ белое сух',
+                        'КОНЬЯК КОКТЕБЕЛЬ 11 лет МЕНЮ № 34',
+                        'КОНЬЯК КОКТЕБЕЛЬ 3 лет МЕНЮ № 36',
+                        'ЛИКЕР АПЕРИТИВО ОСТАВИЛИ!',
+                        'НАСТОЙКА ЛЕГЕНДЫ АЛТАЯ',
+                        'Ликер легенды Алтая Янтарная',
+                        'Ром "Rumbarum Пряный МЕНЮ 36',
+                        'Ром "Rumbarum Кокос" МЕНЮ 36',
+                        'РОМ РАМБАРУМ темный выдержанный МЕНЮ № 34'
+                    ]
+                },
+                {
+                    section: 'РЕГИОН ПИВО ВАЛЕНТИН 89091788213 ЗАЯВКА ПН,ЧТ',
+                    items: [
+                        'MALZ WEIZEN 4,5 АЛК пиво нефильтров(ШашлыкоFF) (кега 30л)',
+                        'Баварский закон 4,3 АЛК светлое (ШашлыкоFF) (кега 30л)',
+                        'ПИВО Старый мельник темное (кега 30л)',
+                        'Пиво Эль Капулько',
+                        'Пиво Стелла Артуа',
+                        'Пиво Хугарден',
+                        'Пиво Шпатен',
+                        'Пиво Аббе Брюн',
+                        'Пиво Аббе Блонд бут МЕНЮ 35',
+                        'Стелла Артуа б/а',
+                        'Хугарден Грейпфрут',
+                        'Сидр Бон Сизон Яблочный МЕНЮ 36',
+                        'Лимонад Натахтари Тархун МЕНЮ 36',
+                        'Лимонад Натахтари Груша МЕНЮ 36',
+                        'Лимонад Натахтари Фейхоа МЕНЮ 36',
+                        'VOLT ОРИГИНАЛЬНЫЙ МЕНЮ №33',
+                        'VOLT ГОЛУБИКА-ГРАНАТ МЕНЮ №33',
+                        'VOLT ZERO МЕНЮ №33',
+                        'VOLT МАНГО-ЛАЙМ МЕНЮ №33'
+                    ]
+                },
+                {
+                    section: 'БАЛТИКА',
+                    items: [
+                        'Крон Бланш Бьер МЕНЮ 36',
+                        'Крон Лагер Бьер МЕНЮ 36',
+                        'КРОН БЛАНШ БЬЕР б/а МЕНЮ №34'
+                    ]
+                },
+                {
+                    section: 'Кредос Светлана 8909-178-4476',
+                    items: [
+                        'Джин Барристер МЕНЮ 35',
+                        'Игристое сухое д/кокотеля',
+                        'Ламоника Самбука',
+                        'Царский Сливочный',
+                        'Виски Харатс МЕНЮ 35',
+                        'Игристое вино Премьер',
+                        'Ром Скелетон Белый',
+                        'Текила Ранчо Алегре Бланко МЕНЮ 35',
+                        'Водка Хаус (Достояние сибири)',
+                        'ВИСКИ КРУТОЯР МЕНЮ № 34',
+                        'Вино Аристов Мисчела кр.сух (0,75л)',
+                        'ВИНО Шато Тамань ДУО кр сух МЕНЮ № 34 (0,75л)',
+                        'ВИНО Шато Тамань ДУО бел сух МЕНЮ № 34 (0,75л)',
+                        'Вино Аристов Верде б/полусух МЕНЮ 35 (0,75л)',
+                        'Вино Высокий берег Ресто Грюнер бел.сух МЕНЮ 35 (0,75л)',
+                        'Виски Holy Gan 0,7. (0,7л)',
+                        'ЛУДИНГ',
+                        'ВИНО ЖЕМЧУЖИНА МУСКАТА БЕЛОЕ ДОМАШНЕЕ МЕНЮ № 34 (10л)',
+                        'ВИНО ИЗАБЕЛЬНОЕ ОЛИМП КРАСНОЕ ДОМАШНЕЕ МЕНЮ № 34 (10л)',
+                        'ЛИКЕР Гамбини Трипл Сек МЕНЮ № 34 (0,7л)',
+                        'ЛИКЕР Гамбини Gambini Cream МЕНЮ № 34 (0,7л)',
+                        'ЛИКЕР Гамбини Блю Кюрасао МЕНЮ № 34 (0,7л)',
+                        'ЛИКЕР Гамбини Кофе МЕНЮ № 34 (0,7л)',
+                        'РОМ ОРУБА СИЛЬВЕР МЕНЮ № 34 ВЫВОД (0,7л)',
+                        'ТЕКИЛА ДОН ЭРНЕСТО МЕНЮ № 34 (0,5л)',
+                        'ТЕКИЛА Bar Edition Tequila ЗАМЕНА ДОН ЭРНЕСТА (0,5л)'
+                    ]
+                },
+                {
+                    section: 'МАВТ заказываем ассортимент кредоса',
+                    items: [
+                        'Коньяк Абрау 5* МЕНЮ № 34 (0,75л)',
+                        'Коньяк Абрау КВВК 1870 МЕНЮ № 34',
+                        'Настойка AMG Лимон-Грейпфрут МЕНЮ 36',
+                        'Настойка AMG Персик МЕНЮ 36',
+                        'Ликер Апероль (1л)',
+                        'Ликер Лигаре Лаванда Спирити МЕНЮ 36 (0,5л)',
+                        'Ликер Лигаре Маракуйя Спирити МЕНЮ 36 (0,5л)',
+                        'Спиртной напиток Сарти Роза МЕНЮ № 34 (0,7л)',
+                        'Биттер Кампари (1л)',
+                        'Вин напиток Чинз Бьянко МЕНЮ 36 (1л)',
+                        'Виски Фоулерс ХАУС (0,5л)',
+                        'Вино Джейран Гранат красное полусладкое МЕНЮ 36 (0,75л)',
+                        'ВИНО ИГРИСТОЕ МАРТИНИ БРЮТ МЕНЮ № 34 ВЫВОД (0,75л)',
+                        'Вино игристое Абрау Дюрсо Резерв Белое Брют МЕНЮ № 34 (0,75л)',
+                        'Вино игристое Абрау Дюрсо Резерв Брют Розе МЕНЮ № 34 (0,75л)',
+                        'Вино Меланж. Брют белое (0,75л)',
+                        'Вино Меланж. полусладкое белое (0,75л)',
+                        'Водка Samogrey Ржаной МЕНЮ 36 (0,7л)',
+                        'Водка Samogrey Яблочный МЕНЮ 36 (0,7л)',
+                        'Абсент фриман (0,5л)',
+                        'Джин хаус (грин болл драй) (0,5л)',
+                        'Текила Эсполон Бланко (0,75л)'
+                    ]
+                },
+                {
+                    section: 'Бар Сервис',
+                    items: [
+                        'КОФЕ в зернах Marchetti Perla (в группе кофе) (1кг)',
+                        'Чайный напиток Ramuk favorit фруктовый (пачка)',
+                        'Чайный напиток Ramuk favorit Крымский (пачка)',
+                        'Чайный напиток Ramuk favorit черный с чабрецом (пачка)',
+                        'Чайный напиток Ramuk favorit черный с бергамотом (пачка)',
+                        'Чайный напиток Ramuk favorit черный/зеленый (пачка)',
+                        'УЛУН ДА ХУН ПАО 0,100 гр (пачка)',
+                        'ЧАЙ ЗЕЛЕНЫЙ С ЖАСМИНОМ 0,25 (пачка)',
+                        'УЛУН МОЛОЧНЫЙ 0,25 (пачка)',
+                        'ЧАЙ НАГЛЫЙ ФРУКТ 0,5 (пачка)',
+                        'ЧАЙ ПУЭР ИМПЕРАТОРСКИЙ 0,25 (пачка)',
+                        'АССАМ 0,25 (пачка)',
+                        'ЭРЛ ГРЕЙ 0,200 (пачка)',
+                        'ЧАЙ трав Чабрец 100 гр (пачка)',
+                        'СЕНЧА 0,250 (пачка)',
+                        'ЧАЙ Касабланка минт 250 гр (пачка)',
+                        'ЧАЙ фрукт Пина Колада 250 гр (тропический) (пачка)',
+                        'ЯПОНСКАЯ ЛИПА 250 гр (пачка)',
+                        'ГРЕЦКИЙ ОРЕХ (пачка)',
+                        'КОКА-КОЛА заявка с пн на вт и с чт на пт',
+                        'БОНАКВА (1л)',
+                        'БОНАКВА стекло/ не газ (0,33л)',
+                        'КОКА-КОЛА Добрый Кола',
+                        'ДОБРЫЙ КОЛА СТЕКЛО',
+                        'ДОБРЫЙ КОЛА БЕЗ САХАРА СТЕКЛО',
+                        'ДОБРЫЙ ЛИМОН-ЛАЙМ СТЕКЛО МЕНЮ № 34',
+                        'ДОБРЫЙ АПЕЛЬСИН СТЕКЛО МЕНЮ № 34',
+                        'СОК АНАНАСОВЫЙ РИЧ МЕНЮ 35',
+                        'СОК АПЕЛЬСИНОВЫЙ добрый',
+                        'СОК РИЧ СТЕКЛО (вишня, апельсин, яблоко)',
+                        'СОК ВИШНЕВЫЙ рич',
+                        'СОК ГРЕЙПФРУТОВЫЙ рич',
+                        'СОК ПЕРСИКОВЫЙ добрый',
+                        'СОК ТОМАТНЫЙ добрый',
+                        'СОК ЯБЛОЧНЫЙ добрый',
+                        'СПРАЙТ (Добрый Лайм)',
+                        'Рич Тоник стекло (0,33л)',
+                        'Рич Тоник стекло лемон (0,33л)',
+                        'Рич Тоник (1л)',
+                        'ФАНТА Добрый Апельсин',
+                        'Энергетически напито Берн (Оригинальный) (0,33л)'
+                    ]
+                },
+                {
+                    section: 'МЕТРО КЭШ ЭНД КЕРРИ',
+                    items: [
+                        'сок лайма концентрированный 1л (1л)',
+                        'сок лимона концентрированный 1л (1л)'
+                    ]
+                },
+                {
+                    section: 'КДВ',
+                    items: [
+                        'Мармеллоу Зефирные 65 гр (пачка)',
+                        'Мармелад (червяки) (пачка)',
+                        'Какао (0,8) либо у метрополиса (пачка)'
+                    ]
+                },
+                {
+                    section: 'В магазине',
+                    items: [
+                        'Вафли яшкино (пачка)'
+                    ]
+                },
+                {
+                    section: 'Озон',
+                    items: [
+                        'Мармелад (кислый) (пачка)'
+                    ]
+                },
+                {
+                    section: 'Риа Югра',
+                    items: [
+                        'СИРОП ГРУША (бут)',
+                        'СИРОП АПЕЛЬСИН (бут)',
+                        'СИРОП АРБУЗ (бут)',
+                        'СИРОП БЛЮ КЮРАСАУ (бут)',
+                        'СИРОП ВАНИЛЬ (бут)',
+                        'СИРОП ВИШНЕВЫЙ (бут)',
+                        'СИРОП ГРЕНАДИН (бут)',
+                        'СИРОП ДЫНЯ (бут)',
+                        'СИРОП ЗЕЛЕНАЯ МЯТА (бут)',
+                        'СИРОП ЗЕЛЕНОЕ ЯБЛОКО (бут)',
+                        'СИРОП ЗЕЛЕНЫЙ БАНАН (бут)',
+                        'СИРОП КАРАМЕЛЬ (бут)',
+                        'СИРОП КЛУБНИКА (бут)',
+                        'СИРОП КОКОС (бут)',
+                        'СИРОП ЛАЙМ (бут)',
+                        'СИРОП ЛЕСНОЙ ОРЕХ (бут)',
+                        'СИРОП ЛЕСНЫЕ ЯГОДЫ (бут)',
+                        'СИРОП ЛИМОН (бут)',
+                        'СИРОП КЛЕН (бут)',
+                        'СИРОП ЛАВАНДА (бут)',
+                        'СИРОП МАНГО (бут)',
+                        'СИРОП ШОКОЛАД (бут)',
+                        'СИРОП ИМБИРНЫЙ ПРЯНИК (бут)',
+                        'СИРОП ЧЁРНАЯ СМОРОДИНА (бут)',
+                        'Концентрат лимон (л / мл)',
+                        'Концентрат клюква (л / мл)',
+                        'Концентрат облепиха (л / мл)',
+                        'Концентрат смородина (л / мл)',
+                        'Концентрат клубника (л / мл)',
+                        'Концентрат вишня (л / мл)'
+                    ]
+                }
+            ];
+
+            var TOTAL_ITEMS = 0;
+            for (var s = 0; s < INVENTORY_DATA.length; s++) {
+                TOTAL_ITEMS += INVENTORY_DATA[s].items.length;
+            }
+
+            // Состояние: qtyState[id] = { w: '', b: '' }, unitState[id] = { type: 'but', size: '' }
+            var qtyState = {};
+            var unitState = {};
+            var showOnlyFilled = false;
+            var editingItemId = null;
+            var selectedUnitType = 'but';
+
+            /**
+             * Безопасная работа с localStorage (не падает в ограниченном WebView)
+             */
+            function safeGetItem(key) {
+                try {
+                    return window.localStorage ? window.localStorage.getItem(key) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function safeSetItem(key, val) {
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(key, val);
+                    }
+                } catch (e) {
+                    // игнорируем ошибки квоты или запрета доступа
+                }
+            }
+
+            function loadAllState() {
+                try {
+                    var qRaw = safeGetItem(STORAGE_QTY_KEY);
+                    if (qRaw) {
+                        var qParsed = JSON.parse(qRaw);
+                        if (qParsed && typeof qParsed === 'object') {
+                            qtyState = qParsed;
+                        }
+                    }
+                } catch (e) {
+                    qtyState = {};
+                }
+
+                try {
+                    var uRaw = safeGetItem(STORAGE_UNITS_KEY);
+                    if (uRaw) {
+                        var uParsed = JSON.parse(uRaw);
+                        if (uParsed && typeof uParsed === 'object') {
+                            unitState = uParsed;
+                        }
+                    }
+                } catch (e) {
+                    unitState = {};
+                }
+            }
+
+            function saveQtyState() {
+                safeSetItem(STORAGE_QTY_KEY, JSON.stringify(qtyState));
+            }
+
+            function saveUnitState() {
+                safeSetItem(STORAGE_UNITS_KEY, JSON.stringify(unitState));
+            }
+
+            /**
+             * Определение категории тары по умолчанию по тексту названия
+             */
+            function detectDefaultUnit(name) {
+                var lower = name.toLowerCase();
+                if (lower.indexOf('кега') !== -1) return { type: 'keg', size: '30' };
+                if (lower.indexOf('(л / мл)') !== -1) return { type: 'l', size: '' };
+                if (lower.indexOf('(пачка)') !== -1) return { type: 'pack', size: '' };
+                if (lower.indexOf('(1кг)') !== -1 || lower.indexOf('кофе в зернах') !== -1) return { type: 'kg', size: '1' };
+                if (lower.indexOf('берн') !== -1 || lower.indexOf('volt') !== -1) return { type: 'can', size: '' };
+                if (lower.indexOf('(0,5л)') !== -1) return { type: 'but', size: '0.5' };
+                if (lower.indexOf('(0,7л)') !== -1) return { type: 'but', size: '0.7' };
+                if (lower.indexOf('(0,75л)') !== -1) return { type: 'but', size: '0.75' };
+                if (lower.indexOf('(1л)') !== -1) return { type: 'but', size: '1' };
+                if (lower.indexOf('(0,33л)') !== -1) return { type: 'but', size: '0.33' };
+                if (lower.indexOf('(10л)') !== -1) return { type: 'box', size: '10' };
+                return { type: 'but', size: '' };
+            }
+
+            function getUnitConfig(id, itemName) {
+                if (unitState[id] && unitState[id].type) {
+                    return unitState[id];
+                }
+                return detectDefaultUnit(itemName);
+            }
+
+            function getUnitMeta(typeId) {
+                for (var i = 0; i < UNIT_TYPES.length; i++) {
+                    if (UNIT_TYPES[i].id === typeId) {
+                        return UNIT_TYPES[i];
+                    }
+                }
+                return UNIT_TYPES[0];
+            }
+
+            /**
+             * Умный парсер строки ввода:
+             * Понимает числа (2, 0.5, 0,5), литры/мл (1л 340мл, 500мл), граммы/кг (500г, 1.2кг, 250гр),
+             * а также сложение через + или пробел (2 + 340мл).
+             */
+            function parseInput(str) {
+                if (!str || typeof str !== 'string') {
+                    return { value: 0, hasVolume: false, hasWeight: false };
+                }
+                var normalized = str.toLowerCase().replace(/,/g, '.').trim();
+                if (!normalized) {
+                    return { value: 0, hasVolume: false, hasWeight: false };
+                }
+
+                var total = 0;
+                var hasVolume = false;
+                var hasWeight = false;
+                var regex = /(\d+(?:\.\d+)?)\s*(мл|ml|л|l|кг|kg|гр|г|g)?/g;
+                var match;
+
+                while ((match = regex.exec(normalized)) !== null) {
+                    var num = parseFloat(match[1]);
+                    if (isNaN(num)) continue;
+                    var unit = match[2];
+
+                    if (unit === 'мл' || unit === 'ml') {
+                        total += num / 1000;
+                        hasVolume = true;
+                    } else if (unit === 'л' || unit === 'l') {
+                        total += num;
+                        hasVolume = true;
+                    } else if (unit === 'гр' || unit === 'г' || unit === 'g') {
+                        total += num / 1000;
+                        hasWeight = true;
+                    } else if (unit === 'кг' || unit === 'kg') {
+                        total += num;
+                        hasWeight = true;
+                    } else {
+                        total += num;
+                    }
+                }
+
+                return { value: total, hasVolume: hasVolume, hasWeight: hasWeight };
+            }
+
+            function trimNumber(num, digits) {
+                return Number(num.toFixed(digits)).toString();
+            }
+
+            /**
+             * Расчёт и форматирование итога с учётом выбранной тары и объёма 1 шт
+             */
+            function formatTotal(id, itemName, wStr, bStr) {
+                var w = parseInput(wStr);
+                var b = parseInput(bStr);
+                var total = w.value + b.value;
+                var hasVolume = w.hasVolume || b.hasVolume;
+                var hasWeight = w.hasWeight || b.hasWeight;
+
+                if (total === 0) {
+                    return { text: '0', sub: '', isNonZero: false };
+                }
+
+                var cfg = getUnitConfig(id, itemName);
+                var meta = getUnitMeta(cfg.type);
+                var sizeNum = parseFloat((cfg.size || '').toString().replace(',', '.'));
+                var hasSize = !isNaN(sizeNum) && sizeNum > 0;
+
+                // Режим объёма (л / мл) или явно введены л/мл
+                if (meta.mode === 'volume' || hasVolume) {
+                    var totalMl = Math.round(total * 1000);
+                    var liters = Math.floor(totalMl / 1000);
+                    var ml = totalMl % 1000;
+                    var mainText = '';
+                    if (liters > 0 && ml > 0) {
+                        mainText = liters + 'л ' + ml + 'мл';
+                    } else if (liters > 0) {
+                        mainText = liters + ' л';
+                    } else {
+                        mainText = ml + ' мл';
+                    }
+                    var subText = '';
+                    if (hasSize && meta.mode !== 'volume') {
+                        subText = '≈ ' + trimNumber(total / sizeNum, 2) + ' ' + meta.short;
+                    }
+                    return { text: mainText, sub: subText, isNonZero: true };
+                }
+
+                // Режим веса (кг / г) или явно введены кг/г
+                if (meta.mode === 'weight' || hasWeight) {
+                    var totalG = Math.round(total * 1000);
+                    var kg = Math.floor(totalG / 1000);
+                    var g = totalG % 1000;
+                    var weightText = '';
+                    if (kg > 0 && g > 0) {
+                        weightText = kg + 'кг ' + g + 'г';
+                    } else if (kg > 0) {
+                        weightText = kg + ' кг';
+                    } else {
+                        weightText = g + ' г';
+                    }
+                    return { text: weightText, sub: '', isNonZero: true };
+                }
+
+                // Обычный штучный режим (бут, кега, шт, банка, пачка, уп)
+                var countText = trimNumber(total, 3) + ' ' + meta.short;
+                var countSub = '';
+                if (hasSize) {
+                    var approxL = total * sizeNum;
+                    countSub = trimNumber(approxL, 2) + ' л';
+                }
+                return { text: countText, sub: countSub, isNonZero: true };
+            }
+
+            function updateCounter() {
+                var filled = 0;
+                var idx = 1;
+                for (var s = 0; s < INVENTORY_DATA.length; s++) {
+                    var items = INVENTORY_DATA[s].items;
+                    for (var i = 0; i < items.length; i++) {
+                        var entry = qtyState[idx];
+                        if (entry) {
+                            var res = formatTotal(idx, items[i], entry.w, entry.b);
+                            if (res.isNonZero) filled++;
+                        }
+                        idx++;
+                    }
+                }
+                var counterEl = document.getElementById('counterText');
+                if (counterEl) {
+                    counterEl.textContent = 'Посчитано: ' + filled + ' из ' + TOTAL_ITEMS;
+                }
+            }
+
+            function applyFilters() {
+                var query = document.getElementById('searchInput').value.toLowerCase().trim();
+                var sections = document.querySelectorAll('.section-block');
+                var visibleTotal = 0;
+
+                for (var s = 0; s < sections.length; s++) {
+                    var sec = sections[s];
+                    var secName = (sec.getAttribute('data-section') || '').toLowerCase();
+                    var secMatch = query && secName.indexOf(query) !== -1;
+                    var cards = sec.querySelectorAll('.item-card');
+                    var visibleInSec = 0;
+
+                    for (var c = 0; c < cards.length; c++) {
+                        var card = cards[c];
+                        var itemName = (card.getAttribute('data-name') || '').toLowerCase();
+                        var isFilled = card.getAttribute('data-filled') === 'true';
+
+                        var matchSearch = !query || secMatch || itemName.indexOf(query) !== -1;
+                        var matchFilled = !showOnlyFilled || isFilled;
+
+                        if (matchSearch && matchFilled) {
+                            card.classList.remove('hidden');
+                            visibleInSec++;
+                            visibleTotal++;
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    }
+
+                    if (visibleInSec > 0) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                }
+
+                var emptyEl = document.getElementById('emptyState');
+                emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
+            }
+
+            function formatBadgeText(cfg) {
+                var meta = getUnitMeta(cfg.type);
+                if (cfg.size) {
+                    return meta.short + ' · ' + cfg.size;
+                }
+                return meta.short;
+            }
+
+            function updateItemDisplay(id, itemName) {
+                var entry = qtyState[id] || { w: '', b: '' };
+                var info = formatTotal(id, itemName, entry.w, entry.b);
+                var cfg = getUnitConfig(id, itemName);
+
+                var badgeEl = document.getElementById('badge-' + id);
+                if (badgeEl) {
+                    badgeEl.textContent = formatBadgeText(cfg) + ' ✎';
+                }
+
+                var totalEl = document.getElementById('total-' + id);
+                if (totalEl) {
+                    totalEl.textContent = info.text;
+                    totalEl.className = 'total-value' + (info.isNonZero ? ' nonzero' : '');
+                }
+
+                var subEl = document.getElementById('sub-' + id);
+                if (subEl) {
+                    subEl.textContent = info.sub;
+                }
+
+                var cardEl = document.getElementById('card-' + id);
+                if (cardEl) {
+                    cardEl.setAttribute('data-filled', info.isNonZero ? 'true' : 'false');
+                    if (info.isNonZero) {
+                        cardEl.classList.add('filled');
+                    } else {
+                        cardEl.classList.remove('filled');
+                    }
+                }
+            }
+
+            function escapeAttr(str) {
+                return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            function renderInventory() {
+                var container = document.getElementById('inventoryContainer');
+                container.innerHTML = '';
+
+                var globalId = 1;
+
+                for (var s = 0; s < INVENTORY_DATA.length; s++) {
+                    var group = INVENTORY_DATA[s];
+                    var secEl = document.createElement('section');
+                    secEl.className = 'section-block';
+                    secEl.setAttribute('data-section', group.section);
+
+                    var titleEl = document.createElement('h2');
+                    titleEl.className = 'section-title';
+                    titleEl.textContent = group.section;
+                    secEl.appendChild(titleEl);
+
+                    for (var i = 0; i < group.items.length; i++) {
+                        var id = globalId++;
+                        var name = group.items[i];
+                        var entry = qtyState[id] || { w: '', b: '' };
+                        var cfg = getUnitConfig(id, name);
+                        var info = formatTotal(id, name, entry.w, entry.b);
+
+                        var card = document.createElement('div');
+                        card.id = 'card-' + id;
+                        card.className = 'item-card' + (info.isNonZero ? ' filled' : '');
+                        card.setAttribute('data-id', id);
+                        card.setAttribute('data-name', name);
+                        card.setAttribute('data-filled', info.isNonZero ? 'true' : 'false');
+
+                        card.innerHTML =
+                            '<div class="item-header">' +
+                                '<div class="item-name-wrap">' +
+                                    '<div class="item-name"><span class="item-num">' + id + '.</span>' + escapeAttr(name) + '</div>' +
+                                    '<button type="button" id="badge-' + id + '" class="unit-badge" data-id="' + id + '" data-name="' + escapeAttr(name) + '">' +
+                                        escapeAttr(formatBadgeText(cfg)) + ' ✎' +
+                                    '</button>' +
+                                '</div>' +
+                                '<div class="item-total-box">' +
+                                    '<span class="total-label">Итого</span>' +
+                                    '<span id="total-' + id + '" class="total-value' + (info.isNonZero ? ' nonzero' : '') + '">' + escapeAttr(info.text) + '</span>' +
+                                    '<span id="sub-' + id + '" class="total-sub">' + escapeAttr(info.sub) + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="inputs-grid">' +
+                                '<div class="input-group">' +
+                                    '<label for="w-' + id + '">Склад</label>' +
+                                    '<input id="w-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="w" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.w) + '" placeholder="0">' +
+                                '</div>' +
+                                '<div class="input-group">' +
+                                    '<label for="b-' + id + '">Бар</label>' +
+                                    '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1л 340мл">' +
+                                '</div>' +
+                            '</div>';
+
+                        secEl.appendChild(card);
+                    }
+
+                    container.appendChild(secEl);
+                }
+
+                updateCounter();
+                applyFilters();
+            }
+
+            /**
+             * Модальное окно выбора тары
+             */
+            function openUnitModal(id, itemName) {
+                editingItemId = id;
+                var cfg = getUnitConfig(id, itemName);
+                selectedUnitType = cfg.type;
+
+                document.getElementById('unitModalItemName').textContent = itemName;
+                document.getElementById('unitSizeInput').value = cfg.size || '';
+
+                var grid = document.getElementById('unitGrid');
+                grid.innerHTML = '';
+
+                for (var i = 0; i < UNIT_TYPES.length; i++) {
+                    var ut = UNIT_TYPES[i];
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'unit-option' + (ut.id === selectedUnitType ? ' selected' : '');
+                    btn.textContent = ut.label;
+                    btn.setAttribute('data-unit', ut.id);
+                    btn.addEventListener('click', (function (unitId) {
+                        return function () {
+                            selectedUnitType = unitId;
+                            var allOpts = grid.querySelectorAll('.unit-option');
+                            for (var j = 0; j < allOpts.length; j++) {
+                                if (allOpts[j].getAttribute('data-unit') === unitId) {
+                                    allOpts[j].classList.add('selected');
+                                } else {
+                                    allOpts[j].classList.remove('selected');
+                                }
+                            }
+                        };
+                    })(ut.id));
+                    grid.appendChild(btn);
+                }
+
+                document.getElementById('unitModal').classList.remove('hidden');
+            }
+
+            function closeUnitModal() {
+                document.getElementById('unitModal').classList.add('hidden');
+                editingItemId = null;
+            }
+
+            function initEvents() {
+                var container = document.getElementById('inventoryContainer');
+                var searchInput = document.getElementById('searchInput');
+                var clearSearchBtn = document.getElementById('clearSearchBtn');
+                var filterFilledBtn = document.getElementById('filterFilledBtn');
+
+                var resetModal = document.getElementById('resetModal');
+                var openResetBtn = document.getElementById('openResetBtn');
+                var cancelResetBtn = document.getElementById('cancelResetBtn');
+                var confirmResetBtn = document.getElementById('confirmResetBtn');
+
+                var unitModal = document.getElementById('unitModal');
+                var cancelUnitBtn = document.getElementById('cancelUnitBtn');
+                var saveUnitBtn = document.getElementById('saveUnitBtn');
+
+                // Ввод значений Склад / Бар
+                container.addEventListener('input', function (e) {
+                    if (!e.target.classList.contains('qty-input')) return;
+                    var id = e.target.getAttribute('data-id');
+                    var field = e.target.getAttribute('data-field');
+                    var name = e.target.getAttribute('data-name');
+                    var val = e.target.value;
+
+                    if (!qtyState[id]) {
+                        qtyState[id] = { w: '', b: '' };
+                    }
+                    qtyState[id][field] = val;
+
+                    if (!qtyState[id].w.trim() && !qtyState[id].b.trim()) {
+                        delete qtyState[id];
+                    }
+
+                    saveQtyState();
+                    updateItemDisplay(id, name);
+                    updateCounter();
+
+                    if (showOnlyFilled) {
+                        applyFilters();
+                    }
+                });
+
+                // Клик по бейджу тары
+                container.addEventListener('click', function (e) {
+                    var target = e.target;
+                    if (target.classList.contains('unit-badge')) {
+                        var id = target.getAttribute('data-id');
+                        var name = target.getAttribute('data-name');
+                        openUnitModal(id, name);
+                    }
+                });
+
+                // Поиск
+                searchInput.addEventListener('input', function () {
+                    clearSearchBtn.style.display = searchInput.value.trim() ? 'block' : 'none';
+                    applyFilters();
+                });
+
+                clearSearchBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    clearSearchBtn.style.display = 'none';
+                    applyFilters();
+                });
+
+                // Фильтр "Заполненные"
+                filterFilledBtn.addEventListener('click', function () {
+                    showOnlyFilled = !showOnlyFilled;
+                    if (showOnlyFilled) {
+                        filterFilledBtn.classList.add('active');
+                    } else {
+                        filterFilledBtn.classList.remove('active');
+                    }
+                    applyFilters();
+                });
+
+                // Модалка сброса остатков
+                openResetBtn.addEventListener('click', function () {
+                    resetModal.classList.remove('hidden');
+                });
+
+                cancelResetBtn.addEventListener('click', function () {
+                    resetModal.classList.add('hidden');
+                });
+
+                resetModal.addEventListener('click', function (e) {
+                    if (e.target === resetModal) resetModal.classList.add('hidden');
+                });
+
+                confirmResetBtn.addEventListener('click', function () {
+                    // Сбрасываем ТОЛЬКО остатки, настройки тары НЕ трогаем
+                    qtyState = {};
+                    saveQtyState();
+                    showOnlyFilled = false;
+                    filterFilledBtn.classList.remove('active');
+                    resetModal.classList.add('hidden');
+                    renderInventory();
+                    window.scrollTo(0, 0);
+                });
+
+                // Модалка тары
+                cancelUnitBtn.addEventListener('click', closeUnitModal);
+                unitModal.addEventListener('click', function (e) {
+                    if (e.target === unitModal) closeUnitModal();
+                });
+
+                saveUnitBtn.addEventListener('click', function () {
+                    if (!editingItemId) return;
+                    var sizeVal = document.getElementById('unitSizeInput').value.trim();
+                    var itemName = document.getElementById('unitModalItemName').textContent;
+
+                    unitState[editingItemId] = {
+                        type: selectedUnitType,
+                        size: sizeVal
+                    };
+                    saveUnitState();
+                    updateItemDisplay(editingItemId, itemName);
+                    closeUnitModal();
+                });
+            }
+
+            // Мгновенный запуск (работает даже если DOMContentLoaded уже сработал)
+            function startApp() {
+                loadAllState();
+                renderInventory();
+                initEvents();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startApp);
+            } else {
+                startApp();
+            }
+        })();
+    </script>
+</body>
+</html>
+```
