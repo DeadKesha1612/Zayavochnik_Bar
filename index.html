@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Заявочник бара</title>
     <meta name="theme-color" content="#0a0e17">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Заявочник">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+    <link id="manifestLink" rel="manifest">
+    <link id="iconLink" rel="icon" type="image/png" sizes="192x192" href="./icon-bar.png?v=3">
+    <link id="appleIconLink" rel="apple-touch-icon" sizes="192x192" href="./icon-bar.png?v=3">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -568,6 +570,74 @@
     <script>
         (function () {
             'use strict';
+
+            var ICON_VERSION = 'v3';
+            var ICON_PATH = './icon-bar.png?' + ICON_VERSION;
+
+            function setupManifestAndFallbackIcon() {
+                var absIconUrl = new URL(ICON_PATH, window.location.href).href;
+
+                function applyIconUrl(url) {
+                    var iconLink = document.getElementById('iconLink');
+                    var appleLink = document.getElementById('appleIconLink');
+                    if (iconLink) iconLink.href = url;
+                    if (appleLink) appleLink.href = url;
+
+                    var manifest = {
+                        name: 'Заявочник бара',
+                        short_name: 'Заявочник',
+                        start_url: './?' + ICON_VERSION,
+                        scope: './',
+                        display: 'standalone',
+                        background_color: '#0a0e17',
+                        theme_color: '#0a0e17',
+                        icons: [
+                            { src: url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                            { src: url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                        ]
+                    };
+
+                    try {
+                        var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                        var manifestLink = document.getElementById('manifestLink');
+                        if (manifestLink) {
+                            if (manifestLink.href && manifestLink.href.indexOf('blob:') === 0) {
+                                URL.revokeObjectURL(manifestLink.href);
+                            }
+                            manifestLink.href = URL.createObjectURL(blob);
+                        }
+                    } catch (e) {}
+                }
+
+                applyIconUrl(absIconUrl);
+
+                var probe = new Image();
+                probe.onload = function () {
+                    applyIconUrl(absIconUrl);
+                };
+                probe.onerror = function () {
+                    try {
+                        var canvas = document.createElement('canvas');
+                        canvas.width = 512;
+                        canvas.height = 512;
+                        var ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#0a0e17';
+                        ctx.fillRect(0, 0, 512, 512);
+                        ctx.strokeStyle = '#10b981';
+                        ctx.lineWidth = 18;
+                        ctx.beginPath();
+                        ctx.arc(256, 256, 176, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.font = 'bold 120px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('BAR', 256, 266);
+                        applyIconUrl(canvas.toDataURL('image/png'));
+                    } catch (e) {}
+                };
+                probe.src = absIconUrl;
+            }
 
             var STORAGE_QTY_KEY = 'bar_zayavochnik_qty_v2';
             var STORAGE_UNITS_KEY = 'bar_zayavochnik_units_v2';
@@ -1259,6 +1329,7 @@
             }
 
             function startApp() {
+                setupManifestAndFallbackIcon();
                 loadAllState();
                 renderInventory();
                 initEvents();
