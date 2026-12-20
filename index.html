@@ -1274,9 +1274,9 @@
                     return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
                 }
 
-                var countText = trimNumber(totalBase, 3) + ' ' + meta.short;
-                var countSub = (hasSize && hasBare) ? trimNumber(totalBase * sizeNum, 2) + ' л' : '';
-                return { text: countText, sub: countSub, isNonZero: true, rawUnits: totalBase, rawBase: totalBase * (hasSize ? sizeNum : 1) };
+                var countText = trimNumber(totalUnits, 3) + ' ' + meta.short;
+                var countSub = (hasSize && hasBare) ? trimNumber(totalUnits * sizeNum, 2) + ' л' : '';
+                return { text: countText, sub: countSub, isNonZero: true, rawUnits: totalUnits, rawBase: totalUnits * (hasSize ? sizeNum : 1) };
             }
 
             function formatTotal(id, itemName, entry) {
