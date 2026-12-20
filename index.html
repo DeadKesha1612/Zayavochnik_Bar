@@ -345,7 +345,7 @@
         .item-total-box {
             text-align: right;
             flex-shrink: 0;
-            max-width: 150px;
+            max-width: 170px;
         }
 
         .total-label {
@@ -645,7 +645,7 @@
 
     <div class="hint-box">
         <div class="hint-inner">
-            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>2 + 340мл</code>). Для Бонаквы и Сок Рич стекло — раздельные поля.
+            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), сумма (<code>1 + 450мл</code>). Если задан объём тары — итог покажет <code>1 бут и 450 мл</code>.
         </div>
     </div>
 
@@ -685,8 +685,8 @@
             <div id="unitModalItemName" class="modal-desc"></div>
             <div id="unitGrid" class="unit-grid"></div>
             <div class="modal-field">
-                <label for="unitSizeInput">Объём или вес 1 шт (необязательно, например: 0.5, 0.7, 0.75, 1, 30)</label>
-                <input id="unitSizeInput" type="text" class="qty-input" placeholder="Например: 0.5 или 30">
+                <label for="unitSizeInput">Объём или вес 1 шт (например: 0.5, 0.7, 0.75, 1, 30)</label>
+                <input id="unitSizeInput" type="text" class="qty-input" placeholder="Например: 0.5 или 0.7">
             </div>
             <div class="modal-actions">
                 <button id="cancelUnitBtn" type="button" class="btn-modal btn-cancel">Отмена</button>
@@ -1148,6 +1148,22 @@
 
             function trimNumber(num, digits) { return Number(num.toFixed(digits)).toString(); }
 
+            function formatUnitsAndRemainder(totalLitersOrKg, sizeNum, unitShort, minorUnitLabel) {
+                var eps = 1e-6;
+                var whole = Math.floor(totalLitersOrKg / sizeNum + eps);
+                var rem = totalLitersOrKg - whole * sizeNum;
+                if (rem < eps) rem = 0;
+                var remMinor = Math.round(rem * 1000);
+                if (remMinor >= Math.round(sizeNum * 1000)) {
+                    whole += 1;
+                    remMinor = 0;
+                }
+                var parts = [];
+                if (whole > 0) parts.push(whole + ' ' + unitShort);
+                if (remMinor > 0) parts.push(remMinor + ' ' + minorUnitLabel);
+                return parts.length ? parts.join(' и ') : '0';
+            }
+
             function formatSingleTotal(id, itemName, wStr, bStr) {
                 var w = parseInput(wStr), b = parseInput(bStr);
                 var total = w.value + b.value;
@@ -1161,15 +1177,24 @@
 
                 if (meta.mode === 'volume' || hasVolume) {
                     var totalMl = Math.round(total * 1000), liters = Math.floor(totalMl / 1000), ml = totalMl % 1000;
-                    var mainText = liters > 0 && ml > 0 ? liters + 'л ' + ml + 'мл' : (liters > 0 ? liters + ' л' : ml + ' мл');
-                    var subText = (hasSize && meta.mode !== 'volume') ? '≈ ' + trimNumber(total / sizeNum, 2) + ' ' + meta.short : '';
-                    return { text: mainText, sub: subText, isNonZero: true, raw: total };
+                    var volText = liters > 0 && ml > 0 ? liters + 'л ' + ml + 'мл' : (liters > 0 ? liters + ' л' : ml + ' мл');
+                    if (hasSize && meta.mode !== 'volume') {
+                        var splitText = formatUnitsAndRemainder(total, sizeNum, meta.short, 'мл');
+                        return { text: splitText, sub: volText, isNonZero: true, raw: total };
+                    }
+                    return { text: volText, sub: '', isNonZero: true, raw: total };
                 }
+
                 if (meta.mode === 'weight' || hasWeight) {
                     var totalG = Math.round(total * 1000), kg = Math.floor(totalG / 1000), g = totalG % 1000;
                     var weightText = kg > 0 && g > 0 ? kg + 'кг ' + g + 'г' : (kg > 0 ? kg + ' кг' : g + ' г');
+                    if (hasSize && meta.mode !== 'weight') {
+                        var splitW = formatUnitsAndRemainder(total, sizeNum, meta.short, 'г');
+                        return { text: splitW, sub: weightText, isNonZero: true, raw: total };
+                    }
                     return { text: weightText, sub: '', isNonZero: true, raw: total };
                 }
+
                 var countText = trimNumber(total, 3) + ' ' + meta.short;
                 var countSub = hasSize ? trimNumber(total * sizeNum, 2) + ' л' : '';
                 return { text: countText, sub: countSub, isNonZero: true, raw: total };
@@ -1383,7 +1408,7 @@
                             '<div class="input-group"><label for="' + wField + '-' + id + '">Склад</label>' +
                                 '<input id="' + wField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + wField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(wVal) + '" placeholder="0"></div>' +
                             '<div class="input-group"><label for="' + bField + '-' + id + '">Бар</label>' +
-                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1л 340мл"></div>' +
+                                '<input id="' + bField + '-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="' + bField + '" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(bVal) + '" placeholder="напр. 1 + 450мл"></div>' +
                         '</div>' +
                     '</div>'
                 );
@@ -1427,7 +1452,7 @@
                                     '<div class="input-group"><label for="w-' + id + '">Склад</label>' +
                                         '<input id="w-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="w" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.w) + '" placeholder="0"></div>' +
                                     '<div class="input-group"><label for="b-' + id + '">Бар</label>' +
-                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1л 340мл"></div>' +
+                                        '<input id="b-' + id + '" type="text" class="qty-input" data-id="' + id + '" data-field="b" data-name="' + escapeAttr(name) + '" value="' + escapeAttr(entry.b) + '" placeholder="напр. 1 + 450мл"></div>' +
                                   '</div>';
 
                         card.innerHTML =
