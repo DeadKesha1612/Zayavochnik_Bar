@@ -463,8 +463,8 @@
         }
 
         .modal-card.wide {
-            max-width: 680px;
-            max-height: 88vh;
+            max-width: 720px;
+            max-height: 90vh;
             display: flex;
             flex-direction: column;
         }
@@ -479,7 +479,31 @@
         .modal-desc {
             font-size: 13px;
             color: var(--text-muted);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: #030712;
+            border: 1px solid #334155;
+            color: var(--text-muted);
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: rgba(2, 132, 199, 0.22);
+            border-color: var(--accent-blue);
+            color: #7dd3fc;
         }
 
         .report-scroll {
@@ -532,6 +556,51 @@
             color: #cbd5e1;
         }
 
+        .img-preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .img-preview-card {
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            background: #0f172a;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .img-preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .img-preview-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+            border: 1px solid #334155;
+        }
+
+        .btn-mini {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         .unit-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -576,7 +645,7 @@
         }
 
         .btn-modal {
-            flex: 1 1 120px;
+            flex: 1 1 130px;
             border: none;
             border-radius: 10px;
             padding: 10px 12px;
@@ -588,6 +657,7 @@
         .btn-cancel { background-color: #1e293b; color: #e2e8f0; }
         .btn-save { background-color: var(--accent); color: #022c22; }
         .btn-share { background-color: var(--accent-blue); color: #ffffff; }
+        .btn-pdf { background-color: #d97706; color: #ffffff; }
         .btn-danger-confirm { background-color: var(--danger); color: #ffffff; }
 
         .toast {
@@ -645,7 +715,7 @@
 
     <div class="hint-box">
         <div class="hint-inner">
-            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>, <code>340мл</code>), вес (<code>500г</code>, <code>1.2кг</code>), тара + остаток (<code>3 450мл</code> или <code>3 + 450мл</code>). Итог покажет <code>3 бут и 450 мл</code>.
+            <strong>Ввод:</strong> числа (<code>2</code>, <code>0,5</code>), объём (<code>1л 340мл</code>), вес (<code>500г</code>), тара + остаток (<code>3 450мл</code>). Экспорт: <strong>PDF</strong> или <strong>картинки (PNG)</strong> с авторазбивкой.
         </div>
     </div>
 
@@ -654,13 +724,19 @@
 
     <div id="sendModal" class="modal-overlay hidden">
         <div class="modal-card wide">
-            <div class="modal-title">Таблица заявки</div>
+            <div class="modal-title">Отправка заявки</div>
             <div id="sendModalMeta" class="modal-desc"></div>
+            <div class="tabs-row">
+                <button id="tabTableBtn" type="button" class="tab-btn active">Таблица</button>
+                <button id="tabImagesBtn" type="button" class="tab-btn">Картинки (PNG)</button>
+            </div>
             <div id="reportScroll" class="report-scroll"></div>
             <div class="modal-actions">
-                <button id="shareReportBtn" type="button" class="btn-modal btn-share">Поделиться</button>
-                <button id="copyReportBtn" type="button" class="btn-modal btn-save">Копировать текст</button>
-                <button id="downloadCsvBtn" type="button" class="btn-modal btn-cancel">Скачать CSV</button>
+                <button id="downloadPdfBtn" type="button" class="btn-modal btn-pdf">Скачать PDF</button>
+                <button id="downloadImagesBtn" type="button" class="btn-modal btn-save">Скачать картинки</button>
+                <button id="shareImagesBtn" type="button" class="btn-modal btn-share">Поделиться</button>
+                <button id="copyReportBtn" type="button" class="btn-modal btn-cancel">Текст</button>
+                <button id="downloadCsvBtn" type="button" class="btn-modal btn-cancel">CSV</button>
                 <button id="closeSendBtn" type="button" class="btn-modal btn-cancel">Закрыть</button>
             </div>
         </div>
@@ -1005,6 +1081,8 @@
             var editingItemId = null;
             var selectedUnitType = 'but';
             var toastTimer = null;
+            var activeSendTab = 'table';
+            var generatedImages = [];
 
             function showToast(msg) {
                 var el = document.getElementById('toast');
@@ -1012,7 +1090,7 @@
                 el.textContent = msg;
                 el.classList.remove('hidden');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+                toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
             }
 
             function isBonAqua(name) { return name.toLowerCase().indexOf('бонаква') !== -1; }
@@ -1182,13 +1260,7 @@
                     }
                 }
 
-                return {
-                    value: totalBase,
-                    units: totalUnits,
-                    hasVolume: hasVolume,
-                    hasWeight: hasWeight,
-                    hasBare: hasBare
-                };
+                return { value: totalBase, units: totalUnits, hasVolume: hasVolume, hasWeight: hasWeight, hasBare: hasBare };
             }
 
             function trimNumber(num, digits) { return Number(num.toFixed(digits)).toString(); }
@@ -1239,42 +1311,12 @@
                 if (totalBase === 0 && totalUnits === 0) {
                     return { text: '0', sub: '', isNonZero: false, rawUnits: 0, rawBase: 0 };
                 }
-
-                if (meta.mode === 'volume') {
-                    return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
-                }
-
-                if (meta.mode === 'weight') {
-                    return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
-                }
-
-                if (hasVolume && hasSize) {
-                    return {
-                        text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'мл'),
-                        sub: formatBaseVolumeOrWeight(totalBase, false),
-                        isNonZero: true,
-                        rawUnits: totalUnits,
-                        rawBase: totalBase
-                    };
-                }
-
-                if (hasWeight && hasSize) {
-                    return {
-                        text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'г'),
-                        sub: formatBaseVolumeOrWeight(totalBase, true),
-                        isNonZero: true,
-                        rawUnits: totalUnits,
-                        rawBase: totalBase
-                    };
-                }
-
-                if (hasVolume) {
-                    return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
-                }
-
-                if (hasWeight) {
-                    return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
-                }
+                if (meta.mode === 'volume') return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                if (meta.mode === 'weight') return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                if (hasVolume && hasSize) return { text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'мл'), sub: formatBaseVolumeOrWeight(totalBase, false), isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                if (hasWeight && hasSize) return { text: formatUnitsAndRemainder(totalBase, sizeNum, meta.short, 'г'), sub: formatBaseVolumeOrWeight(totalBase, true), isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                if (hasVolume) return { text: formatBaseVolumeOrWeight(totalBase, false), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
+                if (hasWeight) return { text: formatBaseVolumeOrWeight(totalBase, true), sub: '', isNonZero: true, rawUnits: totalUnits, rawBase: totalBase };
 
                 var countText = trimNumber(totalUnits, 3) + ' ' + meta.short;
                 var countSub = (hasSize && hasBare) ? trimNumber(totalUnits * sizeNum, 2) + ' л' : '';
@@ -1324,23 +1366,13 @@
                         if (!info.isNonZero) continue;
 
                         if (isBonAqua(name)) {
-                            if ((entry.gw || '').trim() || (entry.gb || '').trim()) {
-                                rows.push({ num: id, name: name + ' (Газ)', w: (entry.gw || '—').trim(), b: (entry.gb || '—').trim(), total: formatSingleTotal(id, name, entry.gw, entry.gb).text });
-                            }
-                            if ((entry.sw || '').trim() || (entry.sb || '').trim()) {
-                                rows.push({ num: id, name: name + ' (Негаз)', w: (entry.sw || '—').trim(), b: (entry.sb || '—').trim(), total: formatSingleTotal(id, name, entry.sw, entry.sb).text });
-                            }
+                            if ((entry.gw || '').trim() || (entry.gb || '').trim()) rows.push({ num: id, name: name + ' (Газ)', w: (entry.gw || '—').trim(), b: (entry.gb || '—').trim(), total: formatSingleTotal(id, name, entry.gw, entry.gb).text });
+                            if ((entry.sw || '').trim() || (entry.sb || '').trim()) rows.push({ num: id, name: name + ' (Негаз)', w: (entry.sw || '—').trim(), b: (entry.sb || '—').trim(), total: formatSingleTotal(id, name, entry.sw, entry.sb).text });
                         } else if (isRichGlassJuice(name)) {
-                            var flavors = [
-                                ['Вишня', entry.cw, entry.cb],
-                                ['Апельсин', entry.ow, entry.ob],
-                                ['Яблоко', entry.aw, entry.ab]
-                            ];
+                            var flavors = [['Вишня', entry.cw, entry.cb], ['Апельсин', entry.ow, entry.ob], ['Яблоко', entry.aw, entry.ab]];
                             for (var f = 0; f < flavors.length; f++) {
                                 var fl = flavors[f];
-                                if ((fl[1] || '').trim() || (fl[2] || '').trim()) {
-                                    rows.push({ num: id, name: name + ' (' + fl[0] + ')', w: (fl[1] || '—').trim(), b: (fl[2] || '—').trim(), total: formatSingleTotal(id, name, fl[1], fl[2]).text });
-                                }
+                                if ((fl[1] || '').trim() || (fl[2] || '').trim()) rows.push({ num: id, name: name + ' (' + fl[0] + ')', w: (fl[1] || '—').trim(), b: (fl[2] || '—').trim(), total: formatSingleTotal(id, name, fl[1], fl[2]).text });
                             }
                         } else {
                             rows.push({ num: id, name: name, w: (entry.w || '—').trim(), b: (entry.b || '—').trim(), total: info.text });
@@ -1370,10 +1402,7 @@
                 return lines.join('\n').trim();
             }
 
-            function escapeCsv(val) {
-                var s = String(val == null ? '' : val).replace(/"/g, '""');
-                return '"' + s + '"';
-            }
+            function escapeCsv(val) { return '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"'; }
 
             function buildCsvReport(report) {
                 var lines = ['\uFEFFРаздел;№;Позиция;Склад;Бар;Итого'];
@@ -1387,17 +1416,307 @@
                 return lines.join('\r\n');
             }
 
-            function openSendModal() {
-                var report = collectReportRows();
-                var metaEl = document.getElementById('sendModalMeta');
-                var scrollEl = document.getElementById('reportScroll');
-                if (!report.totalRows) {
-                    metaEl.textContent = 'Нет заполненных позиций для отправки.';
-                    scrollEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:13px;">Заполните хотя бы одно поле «Склад» или «Бар».</div>';
-                    document.getElementById('sendModal').classList.remove('hidden');
-                    return;
+            function wrapTextLines(ctx, text, maxWidth) {
+                var words = String(text || '').split(/\s+/);
+                var lines = [], cur = '';
+                for (var i = 0; i < words.length; i++) {
+                    var w = words[i];
+                    var test = cur ? cur + ' ' + w : w;
+                    if (ctx.measureText(test).width <= maxWidth) {
+                        cur = test;
+                    } else {
+                        if (cur) lines.push(cur);
+                        cur = w;
+                    }
                 }
-                metaEl.textContent = 'Поставщиков: ' + report.sections.length + ' · Строк в таблице: ' + report.totalRows;
+                if (cur) lines.push(cur);
+                return lines.length ? lines : [''];
+            }
+
+            function generateReportImages(report) {
+                var pageWidth = 1240;
+                var maxPageHeight = 1754;
+                var pad = 36;
+                var contentW = pageWidth - pad * 2;
+
+                var colW = [64, 540, 160, 160, 244];
+                var headers = ['№', 'Позиция', 'Склад', 'Бар', 'Итого'];
+
+                var measureCanvas = document.createElement('canvas');
+                var mCtx = measureCanvas.getContext('2d');
+                mCtx.font = '500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+
+                var now = new Date();
+                var stamp = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+                var blocks = [];
+                for (var s = 0; s < report.sections.length; s++) {
+                    var sec = report.sections[s];
+                    blocks.push({ type: 'section', text: sec.section, height: 48 });
+                    blocks.push({ type: 'thead', height: 42 });
+
+                    for (var r = 0; r < sec.rows.length; r++) {
+                        var row = sec.rows[r];
+                        var cellTexts = [String(row.num), row.name, row.w, row.b, row.total];
+                        var wrapped = [];
+                        var maxLines = 1;
+                        for (var c = 0; c < 5; c++) {
+                            mCtx.font = (c === 4 ? '700' : '500') + ' 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                            var wLines = wrapTextLines(mCtx, cellTexts[c], colW[c] - 18);
+                            wrapped.push(wLines);
+                            if (wLines.length > maxLines) maxLines = wLines.length;
+                        }
+                        blocks.push({ type: 'row', wrapped: wrapped, height: Math.max(40, maxLines * 28 + 14) });
+                    }
+                    blocks.push({ type: 'gap', height: 22 });
+                }
+
+                var pages = [];
+                var curBlocks = [], curH = 0;
+                var headerBlockH = 92;
+
+                function startPage() {
+                    curBlocks = [];
+                    curH = headerBlockH;
+                }
+
+                startPage();
+
+                for (var b = 0; b < blocks.length; b++) {
+                    var blk = blocks[b];
+                    if (curH + blk.height > maxPageHeight - pad && curBlocks.length > 0) {
+                        pages.push(curBlocks);
+                        startPage();
+                        if (blk.type === 'row' && b > 0) {
+                            var prevSec = null, prevThead = null;
+                            for (var k = b - 1; k >= 0; k--) {
+                                if (!prevThead && blocks[k].type === 'thead') prevThead = blocks[k];
+                                if (!prevSec && blocks[k].type === 'section') { prevSec = blocks[k]; break; }
+                            }
+                            if (prevSec) { curBlocks.push(prevSec); curH += prevSec.height; }
+                            if (prevThead) { curBlocks.push(prevThead); curH += prevThead.height; }
+                        }
+                    }
+                    curBlocks.push(blk);
+                    curH += blk.height;
+                }
+                if (curBlocks.length) pages.push(curBlocks);
+
+                var images = [];
+                for (var p = 0; p < pages.length; p++) {
+                    var pBlocks = pages[p];
+                    var totalH = headerBlockH + pad;
+                    for (var i = 0; i < pBlocks.length; i++) totalH += pBlocks[i].height;
+                    var canvasH = Math.min(maxPageHeight, Math.max(320, totalH));
+
+                    var canvas = document.createElement('canvas');
+                    canvas.width = pageWidth;
+                    canvas.height = canvasH;
+                    var ctx = canvas.getContext('2d');
+
+                    ctx.fillStyle = '#0a0e17';
+                    ctx.fillRect(0, 0, pageWidth, canvasH);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                    ctx.fillText('ЗАЯВОЧНИК БАРА', pad, pad + 26);
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                    ctx.fillText(stamp + '  •  Страница ' + (p + 1) + ' из ' + pages.length, pad, pad + 56);
+
+                    var y = headerBlockH;
+                    var rowIdx = 0;
+
+                    for (var i = 0; i < pBlocks.length; i++) {
+                        var blk = pBlocks[i];
+                        if (blk.type === 'section') {
+                            ctx.fillStyle = '#1e293b';
+                            ctx.fillRect(pad, y, contentW, blk.height - 4);
+                            ctx.fillStyle = '#f59e0b';
+                            ctx.fillRect(pad, y, 8, blk.height - 4);
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                            ctx.fillText(blk.text, pad + 20, y + 30);
+                            y += blk.height;
+                            rowIdx = 0;
+                        } else if (blk.type === 'thead') {
+                            var x = pad;
+                            ctx.fillStyle = '#0f172a';
+                            ctx.fillRect(pad, y, contentW, blk.height);
+                            ctx.strokeStyle = '#334155';
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeRect(pad, y, contentW, blk.height);
+                            ctx.fillStyle = '#e2e8f0';
+                            ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                            for (var c = 0; c < 5; c++) {
+                                ctx.fillText(headers[c], x + 9, y + 27);
+                                if (c > 0) {
+                                    ctx.beginPath();
+                                    ctx.moveTo(x, y);
+                                    ctx.lineTo(x, y + blk.height);
+                                    ctx.stroke();
+                                }
+                                x += colW[c];
+                            }
+                            y += blk.height;
+                        } else if (blk.type === 'row') {
+                            var x = pad;
+                            ctx.fillStyle = (rowIdx % 2 === 0) ? '#111827' : '#0b1220';
+                            ctx.fillRect(pad, y, contentW, blk.height);
+                            ctx.strokeStyle = '#1e293b';
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeRect(pad, y, contentW, blk.height);
+                            for (var c = 0; c < 5; c++) {
+                                ctx.fillStyle = (c === 4) ? '#34d399' : '#e2e8f0';
+                                ctx.font = (c === 4 ? '700' : '500') + ' 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                                var lines = blk.wrapped[c];
+                                for (var l = 0; l < lines.length; l++) {
+                                    ctx.fillText(lines[l], x + 9, y + 28 + l * 28);
+                                }
+                                if (c > 0) {
+                                    ctx.beginPath();
+                                    ctx.moveTo(x, y);
+                                    ctx.lineTo(x, y + blk.height);
+                                    ctx.stroke();
+                                }
+                                x += colW[c];
+                            }
+                            y += blk.height;
+                            rowIdx++;
+                        } else if (blk.type === 'gap') {
+                            y += blk.height;
+                        }
+                    }
+
+                    var dataUrl = canvas.toDataURL('image/png');
+                    var jpegUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    images.push({
+                        page: p + 1,
+                        totalPages: pages.length,
+                        width: canvas.width,
+                        height: canvas.height,
+                        pngUrl: dataUrl,
+                        jpegBase64: jpegUrl.split(',')[1] || ''
+                    });
+                }
+
+                return images;
+            }
+
+            function base64ToUint8Array(base64) {
+                var bin = atob(base64);
+                var len = bin.length;
+                var bytes = new Uint8Array(len);
+                for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+                return bytes;
+            }
+
+            function buildPdfBlobFromImages(images) {
+                var objects = [];
+                var enc = new TextEncoder();
+
+                function addObj(bodyParts) {
+                    var id = objects.length + 1;
+                    objects.push({ id: id, parts: bodyParts });
+                    return id;
+                }
+
+                var catalogId = addObj(['<< /Type /Catalog /Pages 2 0 R >>\n']);
+                var pagesId = addObj(['']);
+                var pageIds = [];
+
+                var a4W = 595.28;
+                var a4H = 841.89;
+
+                for (var i = 0; i < images.length; i++) {
+                    var img = images[i];
+                    var jpgBytes = base64ToUint8Array(img.jpegBase64);
+
+                    var imgObjId = addObj([
+                        '<< /Type /XObject /Subtype /Image /Width ' + img.width + ' /Height ' + img.height +
+                        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgBytes.length + ' >>\nstream\n',
+                        jpgBytes,
+                        '\nendstream\n'
+                    ]);
+
+                    var scale = Math.min(a4W / img.width, a4H / img.height);
+                    var drawW = (img.width * scale).toFixed(2);
+                    var drawH = (img.height * scale).toFixed(2);
+                    var offsetX = ((a4W - img.width * scale) / 2).toFixed(2);
+                    var offsetY = (a4H - img.height * scale).toFixed(2);
+
+                    var contentStr = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + offsetX + ' ' + offsetY + ' cm /Im' + (i + 1) + ' Do Q\n';
+                    var contentObjId = addObj([
+                        '<< /Length ' + enc.encode(contentStr).length + ' >>\nstream\n',
+                        contentStr,
+                        'endstream\n'
+                    ]);
+
+                    var pageObjId = addObj([
+                        '<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + a4W.toFixed(2) + ' ' + a4H.toFixed(2) + ']' +
+                        ' /Resources << /XObject << /Im' + (i + 1) + ' ' + imgObjId + ' 0 R >> >>' +
+                        ' /Contents ' + contentObjId + ' 0 R >>\n'
+                    ]);
+                    pageIds.push(pageObjId);
+                }
+
+                objects[pagesId - 1].parts = [
+                    '<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + pageIds.length + ' >>\n'
+                ];
+
+                var chunks = [enc.encode('%PDF-1.4\n')];
+                var offsets = [0];
+                var pos = chunks[0].length;
+
+                for (var o = 0; o < objects.length; o++) {
+                    offsets.push(pos);
+                    var header = enc.encode(objects[o].id + ' 0 obj\n');
+                    chunks.push(header);
+                    pos += header.length;
+
+                    for (var k = 0; k < objects[o].parts.length; k++) {
+                        var part = objects[o].parts[k];
+                        var bytes = (typeof part === 'string') ? enc.encode(part) : part;
+                        chunks.push(bytes);
+                        pos += bytes.length;
+                    }
+                    var endObj = enc.encode('endobj\n');
+                    chunks.push(endObj);
+                    pos += endObj.length;
+                }
+
+                var xrefPos = pos;
+                var xref = 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+                for (var x = 1; x < offsets.length; x++) {
+                    xref += String(offsets[x]).padStart(10, '0') + ' 00000 n \n';
+                }
+                var trailer = xref + 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n';
+                chunks.push(enc.encode(trailer));
+
+                return new Blob(chunks, { type: 'application/pdf' });
+            }
+
+            function dataUrlToBlob(dataUrl) {
+                var parts = dataUrl.split(',');
+                var mime = parts[0].match(/:(.*?);/)[1];
+                var bytes = base64ToUint8Array(parts[1]);
+                return new Blob([bytes], { type: mime });
+            }
+
+            function triggerDownloadBlob(blob, filename) {
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            }
+
+            function renderTableView(report) {
+                var scrollEl = document.getElementById('reportScroll');
                 var html = '';
                 for (var s = 0; s < report.sections.length; s++) {
                     var sec = report.sections[s];
@@ -1410,6 +1729,60 @@
                     html += '</tbody></table></div>';
                 }
                 scrollEl.innerHTML = html;
+            }
+
+            function renderImagesView() {
+                var scrollEl = document.getElementById('reportScroll');
+                if (!generatedImages.length) {
+                    scrollEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:13px;">Нет картинок для отображения.</div>';
+                    return;
+                }
+                var d = new Date().toISOString().slice(0, 10);
+                var html = '<div class="img-preview-list">';
+                for (var i = 0; i < generatedImages.length; i++) {
+                    var img = generatedImages[i];
+                    html += '<div class="img-preview-card">' +
+                                '<div class="img-preview-top">' +
+                                    '<span>Страница ' + img.page + ' из ' + img.totalPages + '</span>' +
+                                    '<button type="button" class="btn-mini" data-dl-img="' + i + '">Скачать PNG</button>' +
+                                '</div>' +
+                                '<img src="' + img.pngUrl + '" alt="Страница ' + img.page + '">' +
+                            '</div>';
+                }
+                html += '</div>';
+                scrollEl.innerHTML = html;
+
+                var btns = scrollEl.querySelectorAll('[data-dl-img]');
+                for (var b = 0; b < btns.length; b++) {
+                    btns[b].addEventListener('click', function () {
+                        var idx = parseInt(this.getAttribute('data-dl-img'), 10);
+                        var item = generatedImages[idx];
+                        if (!item) return;
+                        triggerDownloadBlob(dataUrlToBlob(item.pngUrl), 'zayavochnik-' + d + '-p' + item.page + '.png');
+                        showToast('PNG ' + item.page + ' сохранён');
+                    });
+                }
+            }
+
+            function openSendModal() {
+                var report = collectReportRows();
+                var metaEl = document.getElementById('sendModalMeta');
+                var scrollEl = document.getElementById('reportScroll');
+                generatedImages = [];
+                activeSendTab = 'table';
+                document.getElementById('tabTableBtn').classList.add('active');
+                document.getElementById('tabImagesBtn').classList.remove('active');
+
+                if (!report.totalRows) {
+                    metaEl.textContent = 'Нет заполненных позиций для отправки.';
+                    scrollEl.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:13px;">Заполните хотя бы одно поле «Склад» или «Бар».</div>';
+                    document.getElementById('sendModal').classList.remove('hidden');
+                    return;
+                }
+
+                generatedImages = generateReportImages(report);
+                metaEl.textContent = 'Поставщиков: ' + report.sections.length + ' · Строк: ' + report.totalRows + ' · Страниц/картинок: ' + generatedImages.length;
+                renderTableView(report);
                 document.getElementById('sendModal').classList.remove('hidden');
             }
 
@@ -1593,8 +1966,12 @@
                 var sendModal = document.getElementById('sendModal');
                 var openSendBtn = document.getElementById('openSendBtn');
                 var closeSendBtn = document.getElementById('closeSendBtn');
+                var tabTableBtn = document.getElementById('tabTableBtn');
+                var tabImagesBtn = document.getElementById('tabImagesBtn');
+                var downloadPdfBtn = document.getElementById('downloadPdfBtn');
+                var downloadImagesBtn = document.getElementById('downloadImagesBtn');
+                var shareImagesBtn = document.getElementById('shareImagesBtn');
                 var copyReportBtn = document.getElementById('copyReportBtn');
-                var shareReportBtn = document.getElementById('shareReportBtn');
                 var downloadCsvBtn = document.getElementById('downloadCsvBtn');
 
                 var resetModal = document.getElementById('resetModal');
@@ -1638,23 +2015,75 @@
                 closeSendBtn.addEventListener('click', function () { sendModal.classList.add('hidden'); });
                 sendModal.addEventListener('click', function (e) { if (e.target === sendModal) sendModal.classList.add('hidden'); });
 
+                tabTableBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) return;
+                    activeSendTab = 'table';
+                    tabTableBtn.classList.add('active');
+                    tabImagesBtn.classList.remove('active');
+                    renderTableView(report);
+                });
+
+                tabImagesBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) return;
+                    if (!generatedImages.length) generatedImages = generateReportImages(report);
+                    activeSendTab = 'images';
+                    tabImagesBtn.classList.add('active');
+                    tabTableBtn.classList.remove('active');
+                    renderImagesView();
+                });
+
+                downloadPdfBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    if (!generatedImages.length) generatedImages = generateReportImages(report);
+                    var pdfBlob = buildPdfBlobFromImages(generatedImages);
+                    var d = new Date().toISOString().slice(0, 10);
+                    triggerDownloadBlob(pdfBlob, 'zayavochnik-' + d + '.pdf');
+                    showToast('PDF сохранён');
+                });
+
+                downloadImagesBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    if (!generatedImages.length) generatedImages = generateReportImages(report);
+                    var d = new Date().toISOString().slice(0, 10);
+                    for (var i = 0; i < generatedImages.length; i++) {
+                        var img = generatedImages[i];
+                        (function (blob, name) {
+                            setTimeout(function () { triggerDownloadBlob(blob, name); }, i * 220);
+                        })(dataUrlToBlob(img.pngUrl), 'zayavochnik-' + d + '-p' + img.page + '.png');
+                    }
+                    showToast('Скачивание картинок: ' + generatedImages.length);
+                });
+
+                shareImagesBtn.addEventListener('click', function () {
+                    var report = collectReportRows();
+                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
+                    if (!generatedImages.length) generatedImages = generateReportImages(report);
+                    var d = new Date().toISOString().slice(0, 10);
+                    var files = [];
+                    if (typeof File !== 'undefined') {
+                        for (var i = 0; i < generatedImages.length; i++) {
+                            files.push(new File([dataUrlToBlob(generatedImages[i].pngUrl)], 'zayavochnik-' + d + '-p' + generatedImages[i].page + '.png', { type: 'image/png' }));
+                        }
+                    }
+                    if (navigator.share && files.length && navigator.canShare && navigator.canShare({ files: files })) {
+                        navigator.share({ title: 'Заявочник бара', files: files }).catch(function () {});
+                    } else if (navigator.share) {
+                        navigator.share({ title: 'Заявочник бара', text: buildPlainTextReport(report) }).catch(function () {});
+                    } else {
+                        fallbackCopy(buildPlainTextReport(report));
+                    }
+                });
+
                 copyReportBtn.addEventListener('click', function () {
                     var report = collectReportRows();
                     if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
                     var text = buildPlainTextReport(report);
                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(text).then(function () { showToast('Таблица скопирована'); }).catch(function () { fallbackCopy(text); });
-                    } else {
-                        fallbackCopy(text);
-                    }
-                });
-
-                shareReportBtn.addEventListener('click', function () {
-                    var report = collectReportRows();
-                    if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
-                    var text = buildPlainTextReport(report);
-                    if (navigator.share) {
-                        navigator.share({ title: 'Заявочник бара', text: text }).catch(function () {});
+                        navigator.clipboard.writeText(text).then(function () { showToast('Текст скопирован'); }).catch(function () { fallbackCopy(text); });
                     } else {
                         fallbackCopy(text);
                     }
@@ -1663,16 +2092,7 @@
                 downloadCsvBtn.addEventListener('click', function () {
                     var report = collectReportRows();
                     if (!report.totalRows) { showToast('Нет заполненных позиций'); return; }
-                    var blob = new Blob([buildCsvReport(report)], { type: 'text/csv;charset=utf-8;' });
-                    var url = URL.createObjectURL(blob);
-                    var a = document.createElement('a');
-                    var d = new Date().toISOString().slice(0, 10);
-                    a.href = url;
-                    a.download = 'zayavochnik-' + d + '.csv';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                    triggerDownloadBlob(new Blob([buildCsvReport(report)], { type: 'text/csv;charset=utf-8;' }), 'zayavochnik-' + new Date().toISOString().slice(0, 10) + '.csv');
                     showToast('CSV сохранён');
                 });
 
@@ -1704,7 +2124,7 @@
                 ta.style.opacity = '0';
                 document.body.appendChild(ta);
                 ta.select();
-                try { document.execCommand('copy'); showToast('Таблица скопирована'); } catch (e) { showToast('Не удалось скопировать'); }
+                try { document.execCommand('copy'); showToast('Текст скопирован'); } catch (e) { showToast('Не удалось скопировать'); }
                 document.body.removeChild(ta);
             }
 
